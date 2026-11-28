@@ -678,7 +678,9 @@ func (sp *Plugin) checkDNSZoneTransfer(device *common.CommonDevice) checkResult 
 		// rule passes TCP to every port. The control still reads it by the
 		// port it names, as it reads a tcp rule: one naming 53 counts, and
 		// one naming another port is left out, as a tcp rule open to every
-		// port is.
+		// port is. Its source port is read the same way, so an any-protocol
+		// rule whose source port names an empty or disabled alias is skipped
+		// here although OPNsense drops that port; no editor writes one.
 		if !ruleMatchesProtocol(r, tcpProtocols) || !analysis.IsAnyEndpoint(r.Source) ||
 			matchesNoPort(r, device.NamedObjects) {
 			continue
@@ -777,8 +779,8 @@ func (sp *Plugin) checkDefaultCredentials(device *common.CommonDevice) checkResu
 // checkStatefulInspection does: it fails only on an empty StateType, which
 // both converters fill with keep state, so it cannot see a none state, and
 // widening the protocol would turn a stateless tcp/udp or any-protocol rule
-// from not evaluated into a pass. The wider protocol belongs with a fix that
-// reads none.
+// that is the only rule passing TCP from not evaluated into a pass. The wider
+// protocol belongs with a fix that reads none.
 func (sp *Plugin) checkTCPStateEnforcement(device *common.CommonDevice) checkResult {
 	if device == nil {
 		return checkResult{Result: false, Known: true}

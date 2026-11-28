@@ -23,12 +23,14 @@ var protocolSpellings = []struct {
 	{protocol: "tcp", tcp: true, tcpOnly: true},
 	{protocol: "TCP", tcp: true, tcpOnly: true},
 	{protocol: "tcp/udp", tcp: true},
+	{protocol: "Tcp/Udp", tcp: true},
 	{protocol: "", tcp: true, icmp: true},
 	{protocol: "any", tcp: true, icmp: true},
 	{protocol: "udp"},
 	{protocol: "icmp", icmp: true},
 	{protocol: "ICMP", icmp: true},
 	{protocol: "ipv6-icmp", icmp: true},
+	{protocol: "IPV6-ICMP", icmp: true},
 }
 
 // TestSANSChecks_ProtocolSpellings runs one rule under each protocol spelling
@@ -96,6 +98,11 @@ func TestSANSChecks_ProtocolSpellings(t *testing.T) {
 				Destination: common.RuleEndpoint{Address: "203.0.113.2"},
 			},
 			id: "SANS-FW-018", icmp: true, matched: statusFail, unmatched: statusPass,
+		},
+		{
+			// The control reads WAN rules alone, whatever a LAN rule passes.
+			name: "ICMP on LAN", rule: lanRule("keep state"),
+			id: "SANS-FW-018", icmp: true, matched: statusPass, unmatched: statusPass,
 		},
 	}
 
@@ -325,7 +332,8 @@ func TestSANSChecks_ProtocolSpellings_EndToEnd(t *testing.T) {
 
 // TestSANSChecks_TCPStateEnforcement_StatelessWideRule holds a stateless
 // tcp/udp or any-protocol rule as the only rule that passes TCP. It fails
-// SANS-FW-007 and must not pass SANS-FW-024, which cannot see a none state.
+// SANS-FW-007 and leaves SANS-FW-024 not evaluated, which cannot see a none
+// state.
 func TestSANSChecks_TCPStateEnforcement_StatelessWideRule(t *testing.T) {
 	t.Parallel()
 
@@ -347,7 +355,7 @@ func TestSANSChecks_TCPStateEnforcement_StatelessWideRule(t *testing.T) {
 			device := parseProtocolRule(t, tt.store, tt.protocol, "", "", "none")
 
 			assert.Equal(t, statusFail, controlStatus(t, device, "SANS-FW-007"))
-			assert.NotEqual(t, statusPass, controlStatus(t, device, "SANS-FW-024"))
+			assert.Equal(t, statusUnknown, controlStatus(t, device, "SANS-FW-024"))
 		})
 	}
 }

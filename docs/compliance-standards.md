@@ -64,11 +64,11 @@ The following sections map each remaining control to its SANS SCORE Firewall Che
 
 ##### Ruleset and Filtering (SANS Checklist #1, #2, #3)
 
-| Control ID  | SANS # | Title                       | Severity | Implementability | Description                                                                                                                                                           |
-| ----------- | ------ | --------------------------- | -------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SANS-FW-005 | 1      | Ruleset Ordering            | High     | Full             | Verify rules follow correct processing order: anti-spoofing filters, user permit rules, management permits, deny-and-log                                              |
-| SANS-FW-006 | 2      | Application Layer Filtering | Medium   | Partial          | Check for application-layer controls: proxy plugins, URL filtering, content inspection                                                                                |
-| SANS-FW-007 | 3      | Stateful Inspection         | High     | Full             | Verify stateful inspection is enabled (StateType field) on pass rules that pass TCP (`tcp`, `tcp/udp` or any protocol), check state timeouts are not excessively long |
+| Control ID  | SANS # | Title                       | Severity | Implementability | Description                                                                                                                                         |
+| ----------- | ------ | --------------------------- | -------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SANS-FW-005 | 1      | Ruleset Ordering            | High     | Full             | Verify rules follow correct processing order: anti-spoofing filters, user permit rules, management permits, deny-and-log                            |
+| SANS-FW-006 | 2      | Application Layer Filtering | Medium   | Partial          | Check for application-layer controls: proxy plugins, URL filtering, content inspection                                                              |
+| SANS-FW-007 | 3      | Stateful Inspection         | High     | Full             | Verify stateful inspection is enabled (StateType field) on pass rules that pass TCP (`tcp`, `tcp/udp` or any protocol). State timeouts are not read |
 
 ##### Maintenance and Compliance (SANS Checklist #5, #7, #8)
 
@@ -95,7 +95,7 @@ On OPNsense, SANS-FW-013 reads a source-route tunable set to `default`, left emp
 | SANS-FW-014 | 11     | Dangerous Service Port Blocking | High     | Full             | Scan the source and destination ports of WAN pass rules for dangerous ports: Telnet (23), MS RPC and NetBIOS (135-139), SNMP (161-162), SMB (445), NFS (2049). A port counts as a number, a service name, a range that holds it (`1-65535` included) or a member of a port alias, nested aliases expanded and disabled aliases adding none                                    |
 | SANS-FW-015 | 12     | Secure Remote Access            | High     | Full             | Verify `System.SSH.Enabled`, and that no enabled pass rule on any interface has a destination port naming Telnet (23) as a number, a service name, a range that holds it or a port alias member. A rule to every port (`any` or `1-65535`) is not counted                                                                                                                     |
 | SANS-FW-017 | 14     | Mail Traffic Restriction        | Medium   | Full             | Check that pass rules whose destination port names SMTP (25), submission (587) or SMTPS (465), as a number, a service name, a range or a port alias member, target specific mail relay IPs, not "any" destination. A rule to every port is not counted                                                                                                                        |
-| SANS-FW-018 | 15     | ICMP Filtering                  | Medium   | Full             | Verify ICMP echo requests blocked on WAN; check for type-specific ICMP rules. A WAN pass rule for `icmp`, `ipv6-icmp` or any protocol counts                                                                                                                                                                                                                                  |
+| SANS-FW-018 | 15     | ICMP Filtering                  | Medium   | Full             | Verify no ICMP is passed on WAN. Any enabled WAN pass rule for `icmp`, `ipv6-icmp` or any protocol fails the control; the ICMP type is not read                                                                                                                                                                                                                               |
 | SANS-FW-020 | 17     | DNS Zone Transfer Restriction   | High     | Full             | Verify no pass rule for `tcp`, `tcp/udp` or any protocol on WAN from "any" source has a destination port naming 53, as a number, a service name, a range that holds it or a port alias member. A rule to every port is not counted. Neither firewall applies the port of an any-protocol rule, so such a rule passes TCP to every port; it is still read by the port it names |
 
 ##### Network Architecture (SANS Checklist #6, #13, #16)
@@ -114,7 +114,7 @@ SANS-FW-003 counts only enabled network interfaces as zones. Loopback devices (l
 | ----------- | ------ | -------------------------- | -------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | SANS-FW-022 | 19     | Critical Server Protection | High     | Partial          | Check for explicit deny rules protecting internal server IPs from WAN; flag any rules allowing direct WAN-to-LAN access |
 | SANS-FW-023 | 22     | Default Credential Reset   | Critical | Partial          | Check `Users` for default/well-known usernames (admin, root); cannot verify password change from config alone           |
-| SANS-FW-024 | 23     | TCP State Enforcement      | High     | Full             | Verify stateful inspection (keep state) is used on TCP rules rather than stateless filtering                            |
+| SANS-FW-024 | 23     | TCP State Enforcement      | High     | Full             | Verify a state type is set on `tcp` pass rules. A rule with state type `none` is not detected                           |
 | SANS-FW-025 | 24     | Firewall High Availability | Medium   | Full             | Check for CARP/HA configuration in `HighAvailability`; verify pfsync peer and synchronization settings                  |
 
 ##### SANS Checklist Items Not Applicable to Config Audit
