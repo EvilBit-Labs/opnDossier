@@ -46,7 +46,7 @@ type SystemConfig struct {
 type SysctlItem struct {
 	Descr   string `xml:"descr"         json:"description,omitempty" yaml:"description,omitempty"`
 	Tunable string `xml:"tunable"       json:"tunable"               yaml:"tunable"               validate:"required"`
-	Value   string `xml:"value"         json:"value"                 yaml:"value"                 validate:"required"`
+	Value   string `xml:"value"         json:"value"                 yaml:"value"`
 	Key     string `xml:"key,omitempty" json:"key,omitempty"         yaml:"key,omitempty"`
 
 	Secret string `xml:"secret,omitempty" json:"secret,omitempty" yaml:"secret,omitempty"`
