@@ -188,9 +188,12 @@ const sysctlDefaultValue = "default"
 
 // BuildSysctlTableSet builds the table data for system tunables.
 //
-// An empty value is shown as "default". OPNsense 25.1.3 and later store a
-// tunable left at its default with an empty value, where earlier releases
-// wrote the keyword "default", so both read alike in the report.
+// An empty value is shown as "default", for any tunable on any device.
+// OPNsense 25.1.3 and later store a tunable left at its default with an empty
+// value, where earlier releases wrote the keyword "default", so both read
+// alike in the report. Before 25.1.3 sysctl rejects an empty value and the
+// tunable keeps the kernel's default, which need not be OPNsense's, so the
+// label does not mean a check resolved it (analysis.EffectiveSysctl).
 func BuildSysctlTableSet(sysctl []common.SysctlItem) *markdown.TableSet {
 	headers := []string{"Tunable", colValue, colDescription}
 

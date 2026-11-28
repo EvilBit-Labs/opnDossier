@@ -98,9 +98,10 @@ func sourceRoutingVerdict(t *testing.T, plugin *sans.Plugin, device *common.Comm
 // TestSANSPlugin_SourceRouting_PaddedRowReadsAsBefore pins SANS-FW-013 on
 // OPNsense when a padded row names either source-route tunable. OPNsense 16.7
 // to 20.1 apply that row and later releases skip it, so the value in effect
-// depends on the release, and the check reads both tunables as it did before
-// tunables were resolved: the last row naming each exactly, as written,
-// unknown when neither has one, and failing when only one has.
+// depends on the release, and the check resolves nothing: it reads the last
+// row naming each exactly, as written, is unknown when neither has one, and
+// fails when only one has. A reading that passes is unknown unless every
+// padded row holds 0 as well.
 func TestSANSPlugin_SourceRouting_PaddedRowReadsAsBefore(t *testing.T) {
 	t.Parallel()
 
@@ -131,11 +132,12 @@ func TestSANSPlugin_SourceRouting_PaddedRowReadsAsBefore(t *testing.T) {
 			"padded row between two exact rows, keyword beside",
 			rows(asr, "default", sr, "1", sr+" ", "1", sr, "0"), fail,
 		},
-		{"padded row between two exact rows, 0 beside", rows(asr, "0", sr, "1", sr+" ", "1", sr, "0"), pass},
+		{"padded row between two exact rows, 0 beside", rows(asr, "0", sr, "1", sr+" ", "1", sr, "0"), unk},
 		{"lone padded row", rows(sr+" ", "0", sc, "1"), unk},
 		{"lone padded row beside the other tunable", rows(sr+" ", "0", asr, "0"), fail},
 		{"keyword then padded 1", rows(sr, "default", sr+".", "1", asr, "default"), fail},
-		{"padded accept_sourceroute", rows(asr+" ", "1", asr, "0", sr, "0"), pass},
+		{"padded accept_sourceroute", rows(asr+" ", "1", asr, "0", sr, "0"), unk},
+		{"padded rows agree with the exact rows", rows(asr+" ", "0", asr, "0", sr, "0", sr+".", "0"), pass},
 		{"empty accept_sourceroute then padded 0", rows(asr, "", asr+"\t", "0", sr, "0"), fail},
 	}
 

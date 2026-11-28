@@ -415,10 +415,12 @@ func (sp *Plugin) checkSourceRouting(device *common.CommonDevice) checkResult {
 	return checkResult{Result: result, Known: true}
 }
 
-// checkSourceRoutingAsWritten is SANS-FW-013 as it read the two tunables at
-// a5e66959: the last row naming each exactly, as written. A padded row makes
-// the value in effect depend on the release, so the check keeps that reading
-// while one names either tunable.
+// checkSourceRoutingAsWritten is SANS-FW-013 with nothing resolved: the last
+// row naming each tunable exactly, as written. A padded row makes the value in
+// effect depend on the release, so the check reads the rows this way while one
+// names either tunable. A reading that passes is unknown unless every padded
+// row holds 0 as well (analysis.SysctlPaddedRowsHold), since a release that
+// applies the padded row would run its value.
 func checkSourceRoutingAsWritten(device *common.CommonDevice) checkResult {
 	sourceRouteFound := false
 	acceptSourceRouteFound := false
@@ -444,6 +446,11 @@ func checkSourceRoutingAsWritten(device *common.CommonDevice) checkResult {
 	// Both must be found and set to 0 for full compliance.
 	result := sourceRouteFound && acceptSourceRouteFound &&
 		sourceRouteDisabled && acceptSourceRouteDisabled
+
+	if result &&
+		(!analysis.SysctlPaddedRowsHold(device, sysctlSourceRoute, "0") || !analysis.SysctlPaddedRowsHold(device, sysctlAcceptSourceRoute, "0")) {
+		return unknown
+	}
 
 	return checkResult{Result: result, Known: true}
 }

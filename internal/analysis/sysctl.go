@@ -74,8 +74,8 @@ func opnsenseSysctlDefault(name string) (sysctlDefault, bool) {
 // resolves only the keyword, from a defaults list with no source-route entry.
 //
 // On OPNsense, a tunable that a padded row names (SysctlNamePadded) is unknown
-// here. A caller falls back to the reading it had before tunables were
-// resolved.
+// here. A caller then reads the exact rows as written, and passes only when
+// every padded row holds the passing value too (SysctlPaddedRowsHold).
 func EffectiveSysctl(device *common.CommonDevice, name string) (string, bool) {
 	if device == nil || SysctlNamePadded(device, name) {
 		return "", false
@@ -120,7 +120,7 @@ func EffectiveSysctl(device *common.CommonDevice, name string) (string, bool) {
 // it too, before or after the exact name depending on where each first
 // appears. From 20.7 OPNsense skips a name sysctl does not list. The value in
 // effect then depends on the release and on the order of the rows, so the
-// controls read such a tunable as they did before tunables were resolved.
+// controls read the exact rows as written and do not resolve a default.
 // Leading whitespace is not dropped, so a row with it names no tunable.
 func SysctlNamePadded(device *common.CommonDevice, name string) bool {
 	if device == nil || device.DeviceType != common.DeviceTypeOPNsense {
@@ -128,11 +128,37 @@ func SysctlNamePadded(device *common.CommonDevice, name string) bool {
 	}
 
 	for _, item := range device.Sysctl {
-		if item.Tunable != name &&
-			strings.TrimSuffix(strings.TrimRight(item.Tunable, sysctlNameSpace), ".") == name {
+		if paddedSysctlName(item.Tunable, name) {
 			return true
 		}
 	}
 
 	return false
+}
+
+// SysctlPaddedRowsHold reports whether every padded row for a tunable
+// (SysctlNamePadded) holds value as written. It is true with no padded row.
+//
+// A release that applies a padded row may run its value, so a caller that
+// reads the exact rows as passing may pass only when this holds, and reports
+// unknown otherwise. A reading that already fails stays a failure.
+func SysctlPaddedRowsHold(device *common.CommonDevice, name, value string) bool {
+	if device == nil || device.DeviceType != common.DeviceTypeOPNsense {
+		return true
+	}
+
+	for _, item := range device.Sysctl {
+		if paddedSysctlName(item.Tunable, name) && item.Value != value {
+			return false
+		}
+	}
+
+	return true
+}
+
+// paddedSysctlName reports whether tunable is name followed by one optional
+// dot and then optional whitespace, and is not name itself.
+func paddedSysctlName(tunable, name string) bool {
+	return tunable != name &&
+		strings.TrimSuffix(strings.TrimRight(tunable, sysctlNameSpace), ".") == name
 }

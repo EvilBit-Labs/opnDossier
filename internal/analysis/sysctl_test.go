@@ -198,3 +198,41 @@ func TestSysctlNamePadded(t *testing.T) {
 
 	assert.False(t, analysis.SysctlNamePadded(nil, sr), "nil device")
 }
+
+// TestSysctlPaddedRowsHold covers the guard on a passing as-written reading:
+// every padded row must hold the passing value, as written, on OPNsense.
+func TestSysctlPaddedRowsHold(t *testing.T) {
+	t.Parallel()
+
+	const sr = "net.inet.ip.sourceroute"
+
+	opn := common.DeviceTypeOPNsense
+	r := sysctlRows
+
+	tests := []struct {
+		name   string
+		device common.DeviceType
+		rows   []common.SysctlItem
+		want   bool
+	}{
+		{"no padded row", opn, r(sr, "1"), true},
+		{"padded row holds it", opn, r(sr, "0", sr+" ", "0"), true},
+		{"padded row holds another", opn, r(sr, "0", sr+".", "1"), false},
+		{"padded keyword is not the value", opn, r(sr, "0", sr+" ", "default"), false},
+		{"one of two padded rows differs", opn, r(sr+" ", "0", sr+".", "1"), false},
+		{"exact rows are not read", opn, r(sr, "1", sr+" ", "0"), true},
+		{"another tunable padded", opn, r("net.inet.tcp.syncookies ", "1"), true},
+		{"pfsense", common.DeviceTypePfSense, r(sr+" ", "1"), true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			device := &common.CommonDevice{DeviceType: tt.device, Sysctl: tt.rows}
+			assert.Equal(t, tt.want, analysis.SysctlPaddedRowsHold(device, sr, "0"))
+		})
+	}
+
+	assert.True(t, analysis.SysctlPaddedRowsHold(nil, sr, "0"), "nil device")
+}

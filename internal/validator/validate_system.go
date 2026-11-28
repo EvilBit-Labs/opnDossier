@@ -326,7 +326,12 @@ func validateUserScope(user schema.User, index int) []ValidationError {
 //
 // An empty value is valid. From OPNsense 25.1.3 on it selects the tunable's default
 // (system_sysctl_get in src/etc/inc/system.inc), and the tunables model rewrites the keyword
-// "default" to it (TunableField.php).
+// "default" to it (TunableField.php). A row with no <value> element decodes the same way and
+// is not reported either.
+//
+// The name checks are stricter than the firewall on purpose: OPNsense stores a repeated name
+// and a name with trailing whitespace or a dot, and the audit has a reading for both
+// (analysis.EffectiveSysctl), but neither is a shape its pages write.
 func validateSysctl(items []schema.SysctlItem) []ValidationError {
 	var errors []ValidationError
 

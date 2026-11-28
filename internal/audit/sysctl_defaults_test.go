@@ -43,9 +43,11 @@ func sysctlItem(uuid, tunable, value string) string {
 // pass on each shape. An explicit value still decides, and the later of two
 // rows wins. A row naming a tunable with trailing whitespace or a trailing
 // dot, which OPNsense 16.7 to 20.1 apply and later releases skip, makes each
-// control read that tunable as it did before tunables were resolved: the
-// first exact row as written for FIREWALL-033 and FIREWALL-034, the last
-// exact row of each source-route tunable as written for SANS-FW-013.
+// control read that tunable's exact rows as written and resolve nothing: the
+// first exact row for FIREWALL-033 and FIREWALL-034, the last exact row of
+// each source-route tunable for SANS-FW-013. A reading that passes is unknown
+// unless every padded row holds the passing value too. A value holding only
+// whitespace is no default and fails.
 //
 //nolint:funlen // test table or data declaration; length is in data not logic
 func TestSourceRouteAndSYNCookieControls_TunableDefaults_EndToEnd(t *testing.T) {
@@ -152,6 +154,35 @@ func TestSourceRouteAndSYNCookieControls_TunableDefaults_EndToEnd(t *testing.T) 
 				sysctlItem("h4", sc, "<value>1</value>"),
 				sysctlItem("h5", sc+" ", "<value>0</value>"),
 			),
+			wantUnknown: []string{"FIREWALL-033", "FIREWALL-034", "SANS-FW-013"},
+		},
+		{
+			name: "exact safe values with padded safe twins",
+			sysctl: block(
+				sysctlItem("i1", asr, "<value>0</value>"),
+				sysctlItem("i2", sr, "<value>0</value>"),
+				sysctlItem("i3", sr+".", "<value>0</value>"),
+				sysctlItem("i4", sc, "<value>1</value>"),
+				sysctlItem("i5", sc+" ", "<value>1</value>"),
+			),
+		},
+		{
+			name: "value holding only whitespace",
+			sysctl: block(
+				sysctlItem("j1", sr, "<value>\n      </value>"),
+				sysctlItem("j2", sc, "<value> </value>"),
+			),
+			wantFail: []string{"FIREWALL-033", "FIREWALL-034", "SANS-FW-013"},
+		},
+		{name: "self-closing container", sysctl: `  <sysctl version="1.0.2"/>`},
+		{name: "placeholder item", sysctl: block("    <item/>\n")},
+		{
+			name: "legacy flat shape",
+			sysctl: `  <sysctl>
+    <tunable>` + sr + `</tunable>
+    <value>1</value>
+  </sysctl>`,
+			wantFail: []string{"FIREWALL-033", "SANS-FW-013"},
 		},
 	}
 
@@ -188,5 +219,45 @@ func TestSourceRouteAndSYNCookieControls_TunableDefaults_EndToEnd(t *testing.T) 
 				}
 			}
 		})
+	}
+}
+
+// TestSourceRouteAndSYNCookieControls_PfSenseStaysUnknown drives a pfSense
+// config through parse and convert. The pfSense converter does not read
+// tunables, so the three controls are unknown whatever the rows hold, and must
+// not pass on an OPNsense default.
+func TestSourceRouteAndSYNCookieControls_PfSenseStaysUnknown(t *testing.T) {
+	t.Parallel()
+
+	device := parseConfig(t, `<?xml version="1.0"?>
+<pfsense>
+  <version>21.7</version>
+  <system>
+    <hostname>fw</hostname>
+    <domain>example.org</domain>
+  </system>
+  <sysctl>
+    <item>
+      <tunable>net.inet.ip.sourceroute</tunable>
+      <value>default</value>
+    </item>
+  </sysctl>
+</pfsense>
+`)
+
+	_, fwEvaluated, err := firewall.NewPlugin().RunChecks(device)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, sansEvaluated, err := sans.NewPlugin().RunChecks(device)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, control := range []string{"FIREWALL-033", "FIREWALL-034", "SANS-FW-013"} {
+		if slices.Contains(slices.Concat(fwEvaluated, sansEvaluated), control) {
+			t.Errorf("%s evaluated on pfSense, want unknown", control)
+		}
 	}
 }

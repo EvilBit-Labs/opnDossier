@@ -81,10 +81,11 @@ func controlVerdict(findings []compliance.Finding, evaluated []string, control s
 // TestFirewallPlugin_SysctlControls_PaddedRowsReadAsBefore pins FIREWALL-033
 // and FIREWALL-034 on OPNsense when a padded row names their tunable. OPNsense
 // 16.7 to 20.1 apply that row and later releases skip it, so the value in
-// effect depends on the release, and both checks read the tunable as they did
-// before tunables were resolved: the first row naming it exactly, as written,
-// and unknown with no such row. A tunable without a padded row keeps the
-// resolved reading.
+// effect depends on the release, and both checks resolve nothing: they read
+// the first row naming it exactly, as written, and are unknown with no such
+// row. A row that reads as passing is unknown as well unless every padded row
+// holds the passing value, and a row that fails stays a failure. A tunable
+// without a padded row keeps the resolved reading.
 func TestFirewallPlugin_SysctlControls_PaddedRowsReadAsBefore(t *testing.T) {
 	t.Parallel()
 
@@ -116,18 +117,21 @@ func TestFirewallPlugin_SysctlControls_PaddedRowsReadAsBefore(t *testing.T) {
 		// later run 0.
 		{"padded row between two exact rows", rows(sr, "1", sr+" ", "1", sr, "0", sc, "1"), fail, pass},
 		{"exact 1 then padded 0", rows(sr, "1", sr+" ", "0", sc, "1"), fail, pass},
-		{"exact 0 then padded 1", rows(sr, "0", sr+".", "1", sc, "1"), pass, pass},
+		{"exact 0 then padded 1", rows(sr, "0", sr+".", "1", sc, "1"), unk, pass},
+		{"exact 0 then padded 0", rows(sr, "0", sr+".", "0", sc, "1"), pass, pass},
+		{"exact 0 then padded keyword", rows(sr, "0", sr+" ", "default", sc, "1"), unk, pass},
 		{"keyword then padded 1", rows(sr, "default", sr+" ", "1", sc, "default"), fail, pass},
 		{"empty then padded 0", rows(sr, "", sr+"\t", "0", sc, ""), fail, pass},
 		{"padded row only", rows(sr+" ", "0", sc, "1"), unk, pass},
 		{"syncookies empty then padded 0", rows(sc, "", sc+"\t", "0", sr, "0"), pass, fail},
-		{"syncookies exact 1 then padded 0", rows(sc, "1", sc+". ", "0", sr, "0"), pass, pass},
+		{"syncookies exact 1 then padded 0", rows(sc, "1", sc+". ", "0", sr, "0"), pass, unk},
+		{"syncookies exact 1 then padded 1", rows(sc, "1", sc+". ", "1", sr, "0"), pass, pass},
 		{"syncookies keyword then padded 1", rows(sc, "default", sc+" ", "1", sr, "0"), pass, fail},
 		{"syncookies padded row only", rows(sc+".", "1", sr, "0"), pass, unk},
 		{
 			"first exact row decides both",
 			rows(sr, "0", sr+" ", "1", sr, "1", sc, "0", sc+" ", "1", sc, "1"),
-			pass, fail,
+			unk, fail,
 		},
 	}
 

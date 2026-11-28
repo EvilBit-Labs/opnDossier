@@ -143,14 +143,14 @@ func hasManagementOnWAN(data *common.CommonDevice) bool {
 // counts as not holding it.
 //
 // When a padded row names the tunable (analysis.SysctlNamePadded), the value
-// in effect depends on the release, so the tunable is read as it was at
-// a5e66959: the first row naming it exactly must hold the expected value as
-// written.
+// in effect depends on the release, so nothing is resolved: the first row
+// naming it exactly must hold the expected value as written, and so must every
+// padded row (analysis.SysctlPaddedRowsHold).
 func checkTunable(data *common.CommonDevice, name, expected string) bool {
 	if analysis.SysctlNamePadded(data, name) {
 		for _, item := range data.Sysctl {
 			if item.Tunable == name {
-				return item.Value == expected
+				return item.Value == expected && analysis.SysctlPaddedRowsHold(data, name, expected)
 			}
 		}
 
