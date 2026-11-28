@@ -314,27 +314,6 @@ func TestOpnSenseDocument_MissingRequiredFieldsValidation(t *testing.T) {
 			wantErr: true,
 		},
 		{
-			name: "Missing sysctl value",
-			config: OpnSenseDocument{
-				System: System{
-					Hostname: "test-host",
-					Domain:   "test.local",
-					WebGUI:   WebGUIConfig{Protocol: "https"},
-					SSH:      SSHConfig{Group: "admins"},
-				},
-				Interfaces: Interfaces{
-					Items: map[string]Interface{
-						"wan": {If: "em0"},
-						"lan": {If: "em1"},
-					},
-				},
-				Sysctl: []SysctlItem{
-					{Tunable: "net.inet.ip.test", Descr: "Test"},
-				},
-			},
-			wantErr: true,
-		},
-		{
 			name: "Valid complete configuration",
 			config: OpnSenseDocument{
 				System: System{

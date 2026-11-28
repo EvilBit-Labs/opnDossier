@@ -835,6 +835,11 @@ func (c *converter) convertGroups(doc *schema.OpnSenseDocument) []common.Group {
 }
 
 // convertSysctl maps doc.Sysctl to []common.SysctlItem.
+//
+// A name with whitespace at either end or a trailing dot is kept as written
+// and draws a warning. Whether the firewall applies such a row depends on the
+// release (GOTCHAS 3.10), and the checks do not read it as the tunable it
+// resembles, so a row meant to set one would otherwise go unseen.
 func (c *converter) convertSysctl(doc *schema.OpnSenseDocument) []common.SysctlItem {
 	if len(doc.Sysctl) == 0 {
 		return nil
@@ -842,6 +847,13 @@ func (c *converter) convertSysctl(doc *schema.OpnSenseDocument) []common.SysctlI
 
 	result := make([]common.SysctlItem, 0, len(doc.Sysctl))
 	for _, s := range doc.Sysctl {
+		if strings.TrimRight(strings.TrimSpace(s.Tunable), ".") != s.Tunable {
+			c.addWarning("sysctl.tunable", s.Tunable,
+				"tunable name has whitespace at either end or a trailing dot; whether the firewall "+
+					"applies the row depends on the release, and no check reads it as the tunable it resembles",
+				common.SeverityMedium)
+		}
+
 		result = append(result, common.SysctlItem{
 			Tunable:     s.Tunable,
 			Value:       s.Value,

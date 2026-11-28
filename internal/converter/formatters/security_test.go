@@ -507,6 +507,7 @@ func TestCheckTunable(t *testing.T) {
 
 	tests := []struct {
 		name        string
+		deviceType  common.DeviceType
 		tunables    []common.SysctlItem
 		tunableName string
 		expected    string
@@ -557,14 +558,152 @@ func TestCheckTunable(t *testing.T) {
 			expected:    "2",
 			want:        true,
 		},
+		{
+			name:       "opnsense keyword reads as the firewall default",
+			deviceType: common.DeviceTypeOPNsense,
+			tunables: []common.SysctlItem{
+				{Tunable: "net.inet.ip.forwarding", Value: "0"},
+				{Tunable: "net.inet.tcp.blackhole", Value: "default"},
+			},
+			tunableName: "net.inet.tcp.blackhole",
+			expected:    "2",
+			want:        true,
+		},
+		{
+			name:       "opnsense empty blackhole depends on the release",
+			deviceType: common.DeviceTypeOPNsense,
+			tunables: []common.SysctlItem{
+				{Tunable: "net.inet.ip.forwarding", Value: "0"},
+				{Tunable: "net.inet.udp.blackhole", Value: ""},
+			},
+			tunableName: "net.inet.udp.blackhole",
+			expected:    "1",
+			want:        false,
+		},
+		{
+			name:        "keyword on a device of unknown type is read as written",
+			tunables:    []common.SysctlItem{{Tunable: "net.inet.tcp.blackhole", Value: "default"}},
+			tunableName: "net.inet.tcp.blackhole",
+			expected:    "2",
+			want:        false,
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			got := checkTunable(tt.tunables, tt.tunableName, tt.expected)
+			device := &common.CommonDevice{DeviceType: tt.deviceType, Sysctl: tt.tunables}
+			got := checkTunable(device, tt.tunableName, tt.expected)
 			if got != tt.want {
 				t.Errorf("checkTunable(%s, %s) = %v, want %v", tt.tunableName, tt.expected, got, tt.want)
+			}
+		})
+	}
+}
+
+// TestCheckTunable_PaddedRowReadsAsBefore pins checkTunable on OPNsense when a
+// padded row names the tunable. OPNsense 16.7 to 20.1 apply that row and later
+// releases skip it, so nothing is resolved: the first row naming it exactly
+// must hold the expected value as written, and so must every padded row.
+func TestCheckTunable_PaddedRowReadsAsBefore(t *testing.T) {
+	t.Parallel()
+
+	const tb = "net.inet.tcp.blackhole"
+
+	tests := []struct {
+		name string
+		rows []common.SysctlItem
+		want bool
+	}{
+		{
+			"expected value then padded row holding another",
+			[]common.SysctlItem{{Tunable: tb, Value: "2"}, {Tunable: tb + " ", Value: "0"}},
+			false,
+		},
+		{
+			"expected value then padded row holding it too",
+			[]common.SysctlItem{{Tunable: tb, Value: "2"}, {Tunable: tb + " ", Value: "2"}},
+			true,
+		},
+		{
+			"first exact row decides",
+			[]common.SysctlItem{{Tunable: tb, Value: "0"}, {Tunable: tb + " ", Value: "2"}, {Tunable: tb, Value: "2"}},
+			false,
+		},
+		{
+			"keyword read as written",
+			[]common.SysctlItem{{Tunable: tb, Value: "default"}, {Tunable: tb + ".", Value: "2"}},
+			false,
+		},
+		{"padded row only", []common.SysctlItem{{Tunable: tb + " ", Value: "2"}}, false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			device := &common.CommonDevice{DeviceType: common.DeviceTypeOPNsense, Sysctl: tt.rows}
+			if got := checkTunable(device, tb, "2"); got != tt.want {
+				t.Errorf("checkTunable(%s, 2) = %v, want %v", tb, got, tt.want)
+			}
+		})
+	}
+}
+
+// TestCalculateSecurityScore_Tunables pins the tunable penalty at the score
+// level: the device type reaches checkTunable, so the keyword resolves on
+// OPNsense only, and the later of two rows decides.
+func TestCalculateSecurityScore_Tunables(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		data *common.CommonDevice
+		want int
+	}{
+		{
+			name: "opnsense blackhole tunables at the keyword take no penalty",
+			data: &common.CommonDevice{
+				DeviceType:    common.DeviceTypeOPNsense,
+				FirewallRules: []common.FirewallRule{{Type: common.RuleTypePass}},
+				Sysctl: []common.SysctlItem{
+					{Tunable: "net.inet.tcp.blackhole", Value: "default"},
+					{Tunable: "net.inet.udp.blackhole", Value: "default"},
+				},
+			},
+			want: 90, // 100 - 10 (2 forwarding tunables × 5)
+		},
+		{
+			name: "the keyword is read as written off opnsense",
+			data: &common.CommonDevice{
+				FirewallRules: []common.FirewallRule{{Type: common.RuleTypePass}},
+				Sysctl: []common.SysctlItem{
+					{Tunable: "net.inet.tcp.blackhole", Value: "default"},
+					{Tunable: "net.inet.udp.blackhole", Value: "default"},
+				},
+			},
+			want: 80, // 100 - 20 (4 tunables × 5)
+		},
+		{
+			name: "the later of two rows decides",
+			data: &common.CommonDevice{
+				DeviceType:    common.DeviceTypeOPNsense,
+				FirewallRules: []common.FirewallRule{{Type: common.RuleTypePass}},
+				Sysctl: []common.SysctlItem{
+					{Tunable: "net.inet.tcp.blackhole", Value: "2"},
+					{Tunable: "net.inet.tcp.blackhole", Value: "0"},
+					{Tunable: "net.inet.udp.blackhole", Value: "0"},
+					{Tunable: "net.inet.udp.blackhole", Value: "1"},
+				},
+			},
+			want: 85, // 100 - 15 (2 forwarding tunables and TCP blackhole × 5)
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if got := CalculateSecurityScore(tt.data); got != tt.want {
+				t.Errorf("CalculateSecurityScore() = %d, want %d", got, tt.want)
 			}
 		})
 	}
