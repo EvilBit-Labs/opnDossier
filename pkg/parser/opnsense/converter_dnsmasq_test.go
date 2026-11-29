@@ -1352,6 +1352,18 @@ func rangeNetworksDynamicCases() []rangeNetworks4Case {
 				`<end_addr>10.0.99.199</end_addr><subnet_mask>255.255.255.0</subnet_mask></dhcp_ranges>`,
 			host: "10.0.99.201", wantScope: 0, wantSubnet: []string{"10.0.0.0/8", ""},
 		},
+		{
+			// The first scope's .151 range starts nearest the host but does
+			// not hold it, so its .100 range ranks it and the second wins.
+			name: "a range that does not hold the address does not rank its scope",
+			ranges: `<dhcp_ranges><interface>opt8</interface><start_addr>10.0.99.100</start_addr>` +
+				`<end_addr>10.0.99.120</end_addr><subnet_mask>255.255.255.0</subnet_mask></dhcp_ranges>` +
+				`<dhcp_ranges><interface>opt8</interface><start_addr>10.0.99.151</start_addr>` +
+				`<end_addr>10.0.99.151</end_addr><subnet_mask>255.255.255.255</subnet_mask></dhcp_ranges>` +
+				`<dhcp_ranges><interface>opt9</interface><start_addr>10.0.99.148</start_addr>` +
+				`<end_addr>10.0.99.149</end_addr><subnet_mask>255.255.255.0</subnet_mask></dhcp_ranges>`,
+			host: "10.0.99.150", wantScope: 1, wantSubnet: []string{"", ""},
+		},
 	}
 }
 
@@ -1394,6 +1406,14 @@ func rangeNetworks6Cases() []rangeNetworks4Case {
 			ranges: `<dhcp_ranges><start_addr>0:0:0:0:0:0:0:1000</start_addr>` +
 				`<end_addr>0:0:0:0:0:0:0:2000</end_addr></dhcp_ranges>`,
 			host: "fd00:9::50", wantScope: -1, wantSubnet: []string{""},
+		},
+		{
+			// The constructed range starts at fd00:2::1000, nearer the host
+			// than the literal range listed before it.
+			name: "a constructed range is ranked by its start under the interface's prefix",
+			ranges: `<dhcp_ranges><interface>opt9</interface><start_addr>fd00:2::2000</start_addr>` +
+				`<end_addr>fd00:2::2fff</end_addr></dhcp_ranges>` + constructed("opt2", "64"),
+			host: "fd00:2::1050", wantScope: 1, wantSubnet: []string{"", ""},
 		},
 		{
 			name:   "a range constructed on a /48 serves the /64 around the address",
