@@ -173,7 +173,7 @@ func populateServiceStats(stats *common.Statistics, cfg *common.CommonDevice) {
 		serviceCount++
 	}
 
-	if cfg.System.SSH.Group != "" {
+	if cfg.System.SSH.Enabled {
 		stats.EnabledServices = append(stats.EnabledServices, "SSH Daemon")
 		stats.ServiceDetails = append(stats.ServiceDetails, common.ServiceStatistics{
 			Name:    "SSH Daemon",

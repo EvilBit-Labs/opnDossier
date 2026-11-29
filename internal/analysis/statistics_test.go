@@ -122,7 +122,7 @@ func TestComputeStatistics(t *testing.T) {
 					SysLocation: "rack1",
 					SysContact:  "admin@example.com",
 				},
-				System: common.System{SSH: common.SSH{Group: "wheel"}},
+				System: common.System{SSH: common.SSH{Enabled: true, Group: "wheel"}},
 				NTP:    common.NTPConfig{PreferredServer: "0.pool.ntp.org"},
 			},
 			wantServices: 5,
@@ -479,4 +479,17 @@ func TestComputeTotalConfigItems(t *testing.T) {
 			assert.Equal(t, tt.want, analysis.ComputeTotalConfigItems(tt.stats))
 		})
 	}
+}
+
+// TestComputeStatistics_SSHGroupAloneIsNotAService pins that the SSH daemon is
+// listed on the switch. Both vendors keep <ssh><group> with SSH turned off.
+func TestComputeStatistics_SSHGroupAloneIsNotAService(t *testing.T) {
+	t.Parallel()
+
+	stats := analysis.ComputeStatistics(&common.CommonDevice{
+		System: common.System{SSH: common.SSH{Group: "admins"}},
+	})
+
+	assert.NotContains(t, stats.EnabledServices, "SSH Daemon")
+	assert.Zero(t, stats.TotalServices)
 }

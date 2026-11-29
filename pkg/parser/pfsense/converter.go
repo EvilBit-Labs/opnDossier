@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 
 	common "github.com/EvilBit-Labs/opnDossier/pkg/model"
@@ -178,6 +179,7 @@ func (c *converter) ToCommonDevice(
 // convertSystem maps doc.System to common.System.
 func (c *converter) convertSystem(doc *pfsense.Document) common.System {
 	sys := doc.System
+	c.warnOnUnreadSSHSwitch(doc)
 
 	return common.System{
 		Hostname:                      sys.Hostname,
@@ -212,11 +214,51 @@ func (c *converter) convertSystem(doc *pfsense.Document) common.System {
 		SSH: common.SSH{
 			// sshd runs when <ssh><enable> is present, whatever it holds. A
 			// config older than version 18.9 keeps the switch in <enablesshd>,
-			// which pfSense moves there on upgrade.
+			// which pfSense moves to <ssh><enable> on upgrade.
 			Enabled: sys.SSH.Enable != nil || sys.EnableSSHD != nil,
 			Port:    sys.SSH.Port,
 			Group:   sys.SSH.Group,
 		},
+	}
+}
+
+// sshSwitchConfigVersion is the config version whose upgrade moves
+// <system><enablesshd> to <ssh><enable> (upgrade_188_to_189). From it on,
+// sshd and the anti-lockout rule read only <ssh><enable>.
+const sshSwitchConfigVersion = 18.9
+
+// warnOnUnreadSSHSwitch warns about an SSH switch pfSense does not read when
+// no <ssh><enable> decides the question. A legacy <enablesshd> on a config at
+// version 18.9 or later still reads SSH on, which over-reports. An
+// <ssh><enabled>, the OPNsense spelling, leaves SSH off although the config
+// says enabled.
+func (c *converter) warnOnUnreadSSHSwitch(doc *pfsense.Document) {
+	sys := doc.System
+	if sys.SSH.Enable != nil {
+		return
+	}
+
+	if sys.EnableSSHD != nil {
+		version, err := strconv.ParseFloat(strings.TrimSpace(doc.Version), 64)
+		if err == nil && version >= sshSwitchConfigVersion {
+			c.addWarning(
+				"System.SSH.Enabled",
+				doc.Version,
+				"<enablesshd> is not read by pfSense from config version 18.9; SSH is reported as enabled",
+				common.SeverityLow,
+			)
+		}
+
+		return
+	}
+
+	if sys.SSH.Enabled != nil {
+		c.addWarning(
+			"System.SSH.Enabled",
+			*sys.SSH.Enabled,
+			"pfSense does not read <ssh><enabled>, its switch is <ssh><enable>; SSH is reported as disabled",
+			common.SeverityMedium,
+		)
 	}
 }
 
