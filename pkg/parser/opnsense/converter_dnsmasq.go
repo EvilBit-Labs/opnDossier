@@ -697,8 +697,8 @@ func applyDnsmasqOptions(scope *common.DHCPScope, options []schema.DNSMasqDHCPOp
 // DHCP reservations into static leases. The template writes a dhcp-host line
 // for an entry with a client id, or with a hardware address holding a colon.
 //
-// A host entry names no interface; dnsmasq applies it on the range whose
-// subnet holds its address (dnsmasq(8), --dhcp-host). Each address places
+// A host entry names no interface; dnsmasq applies it on the network that
+// holds its address (dnsmasq(8), --dhcp-host). Each address places
 // the lease on one scope, see dnsmasqLeaseTargets, and the lease is attached
 // once to each scope its addresses reach. An entry with no address goes to
 // the only scope with an IPv4 range. An entry with no home is reported rather
