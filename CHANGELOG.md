@@ -5,6 +5,63 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.0] - 2026-11-29
+
+### Added
+
+- **diff**: Report SNMP, syslog, DNS resolver and web GUI setting changes ([#1054](https://github.com/EvilBit-Labs/opnDossier/pull/1054))
+
+
+### Changed
+
+- Embed the VHS demo recordings and publish them from the recipe ([#989](https://github.com/EvilBit-Labs/opnDossier/pull/989))
+
+- Qualify two statements the config cannot prove ([#1052](https://github.com/EvilBit-Labs/opnDossier/pull/1052))
+
+
+### Fixed
+
+- **release**: Name the macOS universal binary opndossier; pin README example to v1.9.0 ([#988](https://github.com/EvilBit-Labs/opnDossier/pull/988))
+
+- **audit**: Render structured Audit Metadata values as labeled subsections ([#993](https://github.com/EvilBit-Labs/opnDossier/pull/993))
+
+- **analysis**: Decide WAN reachability from interface groups and uplink gateways ([#1001](https://github.com/EvilBit-Labs/opnDossier/pull/1001))
+
+- **deps**: Bump Go toolchain to 1.27.4 for GO-2026-6859 ([#1039](https://github.com/EvilBit-Labs/opnDossier/pull/1039))
+
+- **analysis**: Resolve an interface's gateway by name in the consistency check ([#1026](https://github.com/EvilBit-Labs/opnDossier/pull/1026))
+
+- **sans**: Count only network interfaces as zones for SANS-FW-003 ([#1024](https://github.com/EvilBit-Labs/opnDossier/pull/1024))
+
+- **sans**: Stop passing SANS-FW-008 on the firmware model version ([#1020](https://github.com/EvilBit-Labs/opnDossier/pull/1020))
+
+- **firewall**: Pass FIREWALL-036 only for a certificate a CA issued ([#1022](https://github.com/EvilBit-Labs/opnDossier/pull/1022))
+
+- **parser**: Decide NAT reflection from each port forward ([#1018](https://github.com/EvilBit-Labs/opnDossier/pull/1018))
+
+- **analysis**: Read port alias ranges and service names, and resolve port aliases in SANS checks ([#1016](https://github.com/EvilBit-Labs/opnDossier/pull/1016))
+
+- **audit**: Read disabled packet filtering and the anti-lockout rule ([#1004](https://github.com/EvilBit-Labs/opnDossier/pull/1004))
+
+- **parser**: Read the os-net-snmp agent on OPNsense and report an snmpd block only when it is enabled ([#1010](https://github.com/EvilBit-Labs/opnDossier/pull/1010))
+
+- **parser**: Read OPNsense remote logging and retention from the Syslog model ([#1014](https://github.com/EvilBit-Labs/opnDossier/pull/1014))
+
+- **parser**: Read the OPNsense Dnsmasq model (DHCP scopes, overrides, DNSSEC) ([#1012](https://github.com/EvilBit-Labs/opnDossier/pull/1012))
+
+- **parser**: Read Unbound from the model and honor nodnsrebindcheck ([#1007](https://github.com/EvilBit-Labs/opnDossier/pull/1007))
+
+- Match firewall behavior in the cases the service-model review found wrong ([#1043](https://github.com/EvilBit-Labs/opnDossier/pull/1043))
+
+- **audit**: Read tunables left at their default as the firewall runs them ([#1051](https://github.com/EvilBit-Labs/opnDossier/pull/1051))
+
+- **sans**: Count tcp/udp and any-protocol rules in the TCP and ICMP checks ([#1049](https://github.com/EvilBit-Labs/opnDossier/pull/1049))
+
+- **parser**: Read the SSH switch pfSense writes (ssh enable, legacy enablesshd) ([#1045](https://github.com/EvilBit-Labs/opnDossier/pull/1045))
+
+- **parser**: Warn on unread pfSense SSH switches; diff and score SSH on its switch ([#1065](https://github.com/EvilBit-Labs/opnDossier/pull/1065))
+
+
 ## [1.9.0] - 2026-11-08
 
 ### Changed
