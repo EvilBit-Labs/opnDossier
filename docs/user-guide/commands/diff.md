@@ -107,6 +107,9 @@ Service settings are rated by the direction of the change. "Set" also covers a v
 | `system.webGui.sslCertRef`        | MEDIUM                  | MEDIUM                |
 | `system.webGui.port`              | LOW                     | LOW                   |
 | `system.webGui.loginAutocomplete` | LOW                     | -                     |
+| `system.ssh.enabled`              | MEDIUM                  | LOW                   |
+| `system.ssh.port`                 | LOW                     | LOW                   |
+| `system.ssh.group`                | MEDIUM                  | MEDIUM                |
 
 ## Normalization
 

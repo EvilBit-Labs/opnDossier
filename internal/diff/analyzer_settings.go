@@ -127,6 +127,10 @@ var settingRatings = map[string]settingRating{
 	},
 	"system.webGui.port":              {label: "Web GUI port", set: SecurityImpactLow, cleared: SecurityImpactLow},
 	"system.webGui.loginAutocomplete": {label: "Web GUI login autocomplete", set: SecurityImpactLow},
+
+	"system.ssh.enabled": {label: "SSH daemon", set: SecurityImpactMedium, cleared: SecurityImpactLow},
+	"system.ssh.port":    {label: "SSH port", set: SecurityImpactLow, cleared: SecurityImpactLow},
+	"system.ssh.group":   {label: "SSH login group", set: SecurityImpactMedium, cleared: SecurityImpactMedium},
 }
 
 // compareServiceSettings reports SNMP and syslog changes in the system section.

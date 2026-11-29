@@ -122,7 +122,7 @@ func TestComputeStatistics(t *testing.T) {
 					SysLocation: "rack1",
 					SysContact:  "admin@example.com",
 				},
-				System: common.System{SSH: common.SSH{Group: "wheel"}},
+				System: common.System{SSH: common.SSH{Enabled: true, Group: "wheel"}},
 				NTP:    common.NTPConfig{PreferredServer: "0.pool.ntp.org"},
 			},
 			wantServices: 5,
@@ -269,17 +269,17 @@ func TestComputeStatistics_IDSContributesToSecurityScore(t *testing.T) {
 		{
 			name:      "IDS disabled",
 			ids:       nil,
-			wantScore: 0,
+			wantScore: 10,
 		},
 		{
 			name:      "IDS enabled detection only",
 			ids:       &common.IDSConfig{Enabled: true},
-			wantScore: 15,
+			wantScore: 25,
 		},
 		{
 			name:      "IDS enabled with IPS mode",
 			ids:       &common.IDSConfig{Enabled: true, IPSMode: true},
-			wantScore: 25,
+			wantScore: 35,
 		},
 	}
 
@@ -313,17 +313,23 @@ func TestComputeSecurityScore(t *testing.T) {
 			wantScore: 0,
 		},
 		{
-			name:      "nil stats returns zero",
-			cfg:       &common.CommonDevice{},
-			stats:     nil,
-			wantScore: 0,
-		},
-		{
-			name:      "no features",
+			name:      "SSH off scores alone",
 			cfg:       &common.CommonDevice{},
 			features:  []string{},
 			rules:     0,
+			wantScore: 10,
+		},
+		{
+			name:      "SSH on for every account scores nothing",
+			cfg:       &common.CommonDevice{System: common.System{SSH: common.SSH{Enabled: true}}},
 			wantScore: 0,
+		},
+		{
+			name: "SSH on for one group scores",
+			cfg: &common.CommonDevice{
+				System: common.System{SSH: common.SSH{Enabled: true, Group: "admins"}},
+			},
+			wantScore: 10,
 		},
 		{
 			name: "HTTPS and SSH",
@@ -479,4 +485,17 @@ func TestComputeTotalConfigItems(t *testing.T) {
 			assert.Equal(t, tt.want, analysis.ComputeTotalConfigItems(tt.stats))
 		})
 	}
+}
+
+// TestComputeStatistics_SSHGroupAloneIsNotAService pins that the SSH daemon is
+// listed on the switch. Both vendors keep <ssh><group> with SSH turned off.
+func TestComputeStatistics_SSHGroupAloneIsNotAService(t *testing.T) {
+	t.Parallel()
+
+	stats := analysis.ComputeStatistics(&common.CommonDevice{
+		System: common.System{SSH: common.SSH{Group: "admins"}},
+	})
+
+	assert.NotContains(t, stats.EnabledServices, "SSH Daemon")
+	assert.Zero(t, stats.TotalServices)
 }

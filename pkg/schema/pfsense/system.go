@@ -61,11 +61,13 @@ type System struct {
 // (system_advanced_admin.inc), and sshd and the anti-lockout rule test it with
 // config_path_enabled('system/ssh'), which is isset() on <enable>. Enable is a
 // pointer for that reason, so any body counts. Neither reads the <enabled>
-// element OPNsense writes, so this type does not bind it.
+// element OPNsense writes. Enabled binds it only so that the converter can
+// warn about a switch pfSense ignores; it never turns SSH on.
 type SSHConfig struct {
-	Enable *string `xml:"enable,omitempty" json:"enable,omitempty" yaml:"enable,omitempty"`
-	Port   string  `xml:"port,omitempty"   json:"port,omitempty"   yaml:"port,omitempty"`
-	Group  string  `xml:"group"            json:"group"            yaml:"group"`
+	Enable  *string `xml:"enable,omitempty"  json:"enable,omitempty"  yaml:"enable,omitempty"`
+	Enabled *string `xml:"enabled,omitempty" json:"enabled,omitempty" yaml:"enabled,omitempty"`
+	Port    string  `xml:"port,omitempty"    json:"port,omitempty"    yaml:"port,omitempty"`
+	Group   string  `xml:"group"             json:"group"             yaml:"group"`
 }
 
 // Group represents a pfSense group.

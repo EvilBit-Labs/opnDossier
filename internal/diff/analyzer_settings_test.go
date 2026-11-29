@@ -36,6 +36,7 @@ func TestCompareSettings_EveryFieldIsReported(t *testing.T) {
 		"dns.unbound":   func(d *common.CommonDevice) any { return &d.DNS.Unbound },
 		"dns.dnsMasq":   func(d *common.CommonDevice) any { return &d.DNS.DNSMasq },
 		"system.webGui": func(d *common.CommonDevice) any { return &d.System.WebGUI },
+		"system.ssh":    func(d *common.CommonDevice) any { return &d.System.SSH },
 		"dns":           func(d *common.CommonDevice) any { return &d.DNS },
 	}
 
@@ -133,6 +134,12 @@ func TestCompareSettings_Ratings(t *testing.T) {
 			oldValue: "aaa", newValue: "bbb",
 		},
 		{
+			name: "ssh turned on",
+			new:  func(d *common.CommonDevice) { d.System.SSH.Enabled = true },
+			path: "system.ssh.enabled", changeType: ChangeModified, impact: SecurityImpactMedium,
+			oldValue: "false", newValue: "true",
+		},
+		{
 			name: "an unrated field is still reported",
 			new:  func(d *common.CommonDevice) { d.SNMP.SysContact = "noc" },
 			path: "snmp.sysContact", changeType: ChangeAdded, newValue: "noc",
@@ -199,6 +206,7 @@ func TestSettingRatings_EveryKeyNamesAField(t *testing.T) {
 	walk("syslog", reflect.TypeFor[common.SyslogConfig]())
 	walk("dns", reflect.TypeFor[common.DNSConfig]())
 	walk("system.webGui", reflect.TypeFor[common.WebGUI]())
+	walk("system.ssh", reflect.TypeFor[common.SSH]())
 
 	for path := range settingRatings {
 		assert.Truef(t, paths[path], "settingRatings has %q, which no settings field has", path)
@@ -275,6 +283,7 @@ func TestSettingRatings_SecretFieldsAreRedacted(t *testing.T) {
 	walk("syslog", reflect.TypeFor[common.SyslogConfig](), false)
 	walk("dns", reflect.TypeFor[common.DNSConfig](), false)
 	walk("system.webGui", reflect.TypeFor[common.WebGUI](), false)
+	walk("system.ssh", reflect.TypeFor[common.SSH](), false)
 }
 
 // TestCompareSettings_FieldKindsTheModelsDoNotUseYet pins that a field of a

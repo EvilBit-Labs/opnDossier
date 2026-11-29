@@ -216,7 +216,7 @@
     "sysctlSettings": 7,
     "summary": {
       "totalConfigItems": 21,
-      "securityScore": 20,
+      "securityScore": 30,
       "configComplexity": 7
     }
   },
@@ -258,7 +258,7 @@
     ]
   },
   "securityAssessment": {
-    "overallScore": 20
+    "overallScore": 30
   },
   "performanceMetrics": {
     "configComplexity": 7

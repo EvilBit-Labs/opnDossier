@@ -113,6 +113,7 @@ func (a *Analyzer) CompareSystem(old, newCfg *common.System) []Change {
 
 	changes = append(changes, compareImplicitFilterSettings(old, newCfg)...)
 	changes = append(changes, compareSettings(SectionSystem, "system.webGui", old.WebGUI, newCfg.WebGUI)...)
+	changes = append(changes, compareSettings(SectionSystem, "system.ssh", old.SSH, newCfg.SSH)...)
 
 	return changes
 }

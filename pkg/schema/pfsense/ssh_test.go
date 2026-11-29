@@ -12,7 +12,8 @@ import (
 // element and a false-looking body are kept as present. Configs older than
 // version 18.9 keep the switch in <system><enablesshd>, tested the same way.
 // <enabled> is the OPNsense spelling, which pfSense does not read, so it must
-// not decode into the switch.
+// not decode into the switch. It decodes into Enabled, which the converter
+// reads only to warn.
 func TestSystem_SSHSwitchRoundTrip(t *testing.T) {
 	t.Parallel()
 
@@ -22,13 +23,21 @@ func TestSystem_SSHSwitchRoundTrip(t *testing.T) {
 		name       string
 		in         string
 		enable     *string
+		enabled    *string
 		enableSSHD *string
 	}{
 		{name: "absent", in: "<system><ssh><group>admins</group></ssh></system>"},
 		{name: "empty element", in: "<system><ssh><enable/></ssh></system>", enable: &empty},
 		{name: "page value", in: "<system><ssh><enable>enabled</enable></ssh></system>", enable: &enabled},
 		{name: "false-looking body", in: "<system><ssh><enable>0</enable></ssh></system>", enable: &zero},
-		{name: "OPNsense spelling alone", in: "<system><ssh><enabled/><group>admins</group></ssh></system>"},
+		{
+			name: "OPNsense spelling alone", in: "<system><ssh><enabled/><group>admins</group></ssh></system>",
+			enabled: &empty,
+		},
+		{
+			name: "OPNsense spelling with a body", in: "<system><ssh><enabled>enabled</enabled></ssh></system>",
+			enabled: &enabled,
+		},
 		{name: "legacy empty element", in: "<system><enablesshd/></system>", enableSSHD: &empty},
 		{name: "legacy with a body", in: "<system><enablesshd>enabled</enablesshd></system>", enableSSHD: &enabled},
 	}
@@ -43,6 +52,7 @@ func TestSystem_SSHSwitchRoundTrip(t *testing.T) {
 			}
 
 			checkPresence(t, "decoded Enable", sys.SSH.Enable, tt.enable)
+			checkPresence(t, "decoded Enabled", sys.SSH.Enabled, tt.enabled)
 			checkPresence(t, "decoded EnableSSHD", sys.EnableSSHD, tt.enableSSHD)
 
 			out, err := xml.Marshal(&sys)
@@ -56,10 +66,15 @@ func TestSystem_SSHSwitchRoundTrip(t *testing.T) {
 			}
 
 			checkPresence(t, "round-tripped Enable", again.SSH.Enable, tt.enable)
+			checkPresence(t, "round-tripped Enabled", again.SSH.Enabled, tt.enabled)
 			checkPresence(t, "round-tripped EnableSSHD", again.EnableSSHD, tt.enableSSHD)
 
 			if tt.enable == nil && strings.Contains(string(out), "<enable>") {
 				t.Errorf("absent <enable> written back: %s", out)
+			}
+
+			if tt.enabled == nil && strings.Contains(string(out), "<enabled>") {
+				t.Errorf("absent <enabled> written back: %s", out)
 			}
 
 			if tt.enableSSHD == nil && strings.Contains(string(out), "<enablesshd>") {

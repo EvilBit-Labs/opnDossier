@@ -135,7 +135,7 @@ statistics:
     sysctlSettings: 7
     summary:
         totalConfigItems: 21
-        securityScore: 20
+        securityScore: 30
         configComplexity: 7
 analysis:
     unusedInterfaces:
@@ -162,6 +162,6 @@ analysis:
           description: User user`with`backticks references group group\with\backslashes which does not exist
           recommendation: Create the referenced group or update user's group assignment
 securityAssessment:
-    overallScore: 20
+    overallScore: 30
 performanceMetrics:
     configComplexity: 7

@@ -5,7 +5,10 @@ system:
     domain: minimal.local
     firmware:
         version: 23.1.1
-statistics: {}
+statistics:
+    summary:
+        securityScore: 10
 analysis: {}
-securityAssessment: {}
+securityAssessment:
+    overallScore: 10
 performanceMetrics: {}

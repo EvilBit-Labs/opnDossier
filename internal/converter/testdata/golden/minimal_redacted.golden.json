@@ -32,9 +32,13 @@
   "syslog": {},
   "revision": {},
   "statistics": {
-    "summary": {}
+    "summary": {
+      "securityScore": 10
+    }
   },
   "analysis": {},
-  "securityAssessment": {},
+  "securityAssessment": {
+    "overallScore": 10
+  },
   "performanceMetrics": {}
 }
