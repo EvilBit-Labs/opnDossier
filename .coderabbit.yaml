@@ -190,8 +190,6 @@ reviews:
   tools:
     ruff:
       enabled: false
-    github-checks:
-      timeout_ms: 300000
     biome:
       enabled: false
     swiftlint:
@@ -253,10 +251,10 @@ reviews:
     emberTemplateLint:
       enabled: false
 chat:
-  allow_non_org_members: false
+  allow_non_org_members: true
   integrations:
     jira:
-      usage: enabled
+      usage: disabled
     linear:
       usage: disabled
 knowledge_base:
@@ -412,7 +410,8 @@ issue_enrichment:
           Use for bug fixes, defect corrections, and issues where something
           isn't working as expected
       - label: enhancement
-        instructions: Use for improvements to existing features, optimizations, or
+        instructions:
+          Use for improvements to existing features, optimizations, or
           incremental enhancements
       - label: priority:critical
         instructions: >-
@@ -423,37 +422,44 @@ issue_enrichment:
           Use for high priority issues that significantly impact functionality,
           user experience, or project goals
       - label: priority:normal
-        instructions: Use for standard work items, regular features, and routine bug
+        instructions:
+          Use for standard work items, regular features, and routine bug
           fixes with normal urgency
       - label: documentation
         instructions: >-
           Use for improvements to documentation, README updates, code comments,
           API docs, or usage examples
       - label: duplicate
-        instructions: Use when this issue or pull request already exists - reference the
+        instructions:
+          Use when this issue or pull request already exists - reference the
           original issue number
       - label: invalid
         instructions: >-
           Use when the issue doesn't seem right, is not applicable, or contains
           incorrect information
       - label: question
-        instructions: Use when further information is requested or clarification is
+        instructions:
+          Use when further information is requested or clarification is
           needed about functionality
       - label: wontfix
-        instructions: Use when this issue will not be worked on - explain reasoning in
+        instructions:
+          Use when this issue will not be worked on - explain reasoning in
           comments
       - label: good first issue
         instructions: >-
           Use for issues that are well-defined, relatively simple, and good for
           newcomers to the project
       - label: help wanted
-        instructions: Use when extra attention is needed or community contributions are
+        instructions:
+          Use when extra attention is needed or community contributions are
           especially welcome
       - label: go
-        instructions: Use for Go code changes, Go-specific issues, or modifications to
+        instructions:
+          Use for Go code changes, Go-specific issues, or modifications to
           .go files
       - label: javascript
-        instructions: Use for JavaScript code updates in documentation site or related
+        instructions:
+          Use for JavaScript code updates in documentation site or related
           tooling
       - label: component:display
         instructions: >-
@@ -476,7 +482,8 @@ issue_enrichment:
           Use specifically for GitHub Actions workflow files, action
           configurations, or runner-related issues
       - label: audit
-        instructions: Use for audit report generation, compliance checking, or Phase 4.3
+        instructions:
+          Use for audit report generation, compliance checking, or Phase 4.3
           audit-related tasks
       - label: audit-mode
         instructions: >-
@@ -494,17 +501,20 @@ issue_enrichment:
           Use for defensive security features, monitoring capabilities, or blue
           team operational tooling
       - label: configuration
-        instructions: Use for configuration management, settings handling, or config
+        instructions:
+          Use for configuration management, settings handling, or config
           file parsing improvements
       - label: architecture
         instructions: >-
           Use for architectural changes, design decisions, major refactoring, or
           structural improvements
       - label: refactoring
-        instructions: Use for code refactoring, restructuring existing code without
+        instructions:
+          Use for code refactoring, restructuring existing code without
           changing functionality
       - label: cleanup
-        instructions: Use for code cleanup tasks, removing dead code, or tidying up
+        instructions:
+          Use for code cleanup tasks, removing dead code, or tidying up
           technical debt
       - label: technical-debt
         instructions: >-
@@ -515,7 +525,8 @@ issue_enrichment:
           Use for performance optimizations, speed improvements, memory usage
           reductions, or efficiency enhancements
       - label: testing
-        instructions: Use for test infrastructure, test coverage improvements, or
+        instructions:
+          Use for test infrastructure, test coverage improvements, or
           test-related changes
       - label: breaking_change
         instructions: >-
@@ -526,10 +537,12 @@ issue_enrichment:
           Use for large initiatives spanning multiple issues, major features, or
           multi-phase project work
       - label: requirements
-        instructions: Use for gathering requirements, specification work, or defining
+        instructions:
+          Use for gathering requirements, specification work, or defining
           feature scope
       - label: review
-        instructions: Use for code review discussions, review feedback items, or issues
+        instructions:
+          Use for code review discussions, review feedback items, or issues
           requiring team review
       - label: v2.0
         instructions: Use for issues specifically targeted for the v2.0 release milestone
@@ -538,6 +551,7 @@ issue_enrichment:
           Use for premium tier features requiring licensing, advanced
           functionality, or enterprise-only capabilities
       - label: windows
-        instructions: Use for Windows platform-specific issues, Windows compatibility,
+        instructions:
+          Use for Windows platform-specific issues, Windows compatibility,
           or Windows-only bugs
     auto_apply_labels: true
