@@ -198,13 +198,14 @@ func pairDHCPScopes(old, newCfg []common.DHCPScope, oldNames []string) ([]dhcpSc
 				return dhcpScopeSimilarity(x, y)
 			}
 			// Scopes sharing a key are ranges in one network, and the
-			// converter puts every reservation in that network on the first
-			// of them, so reservations follow config order rather than the
-			// range. They count at most 1, and every other field counts
-			// double, so any field the ranges share, a DHCPv6 range among
-			// them, outranks the reservations, while a reservation alone
-			// still pairs a range whose pool was edited, or a static range
-			// with no pool, and a reservation change in it is reported.
+			// converter puts each reservation in that network on the range
+			// starting nearest it, so a reservation moves when its range is
+			// deleted or re-addressed. They count at most 1, and every other
+			// field counts double, so any field the ranges share, a DHCPv6
+			// range among them, outranks the reservations, while a
+			// reservation alone still pairs a range whose pool was edited, or
+			// a static range with no pool, and a reservation change in it is
+			// reported.
 			withLeases := dhcpScopeSimilarity(x, y)
 			x.StaticLeases, y.StaticLeases = nil, nil
 			base := dhcpScopeSimilarity(x, y)

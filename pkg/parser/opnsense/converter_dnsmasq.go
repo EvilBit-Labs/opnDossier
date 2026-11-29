@@ -1,6 +1,7 @@
 package opnsense
 
 import (
+	"bytes"
 	"encoding/binary"
 	"fmt"
 	"maps"
@@ -161,13 +162,21 @@ type dnsmasqScopeNets struct {
 	// the range's start given in full. dnsmasq matches a reservation on the
 	// range's prefix only (is_config_in_context), not on the interface's
 	// whole network.
-	v6 []netip.Prefix
+	v6 []dnsmasqNet6
 	// v4 holds the IPv4 networks the scope's ranges are matched on: see
 	// dnsmasqRangeNetwork4.
 	v4 []dnsmasqNet4
 	// constructed is set when a range is built from an interface's prefix,
 	// where a reservation holding only a host part (::50) applies.
 	constructed bool
+}
+
+// dnsmasqNet6 is an IPv6 network a range is matched on, with the address the
+// range starts at in it: for a constructed range, the interface's prefix with
+// the range's host part.
+type dnsmasqNet6 struct {
+	prefix netip.Prefix
+	start  netip.Addr
 }
 
 // convertDnsmasqDHCPScopes turns the dnsmasq <dhcp_ranges> into DHCP scopes,
@@ -262,7 +271,7 @@ func (c *converter) convertDnsmasqDHCPScopes(doc *schema.OpnSenseDocument) []com
 			case len(nets[i].v4) > 0:
 				scope.Subnet = nets[i].v4[0].String()
 			case len(nets[i].v6) > 0:
-				scope.Subnet = nets[i].v6[0].String()
+				scope.Subnet = nets[i].v6[0].prefix.String()
 			}
 		}
 		if kind.noPool {
@@ -533,7 +542,7 @@ func addRangeNetworks6(doc *schema.OpnSenseDocument, nets *dnsmasqScopeNets, r s
 	}
 	if constructor := strings.TrimSpace(r.Constructor); constructor != "" {
 		if length == dnsmasqIPv6Prefix {
-			addConstructedNetwork6(doc, nets, constructor)
+			addConstructedNetwork6(doc, nets, constructor, start)
 		}
 		return
 	}
@@ -543,7 +552,7 @@ func addRangeNetworks6(doc *schema.OpnSenseDocument, nets *dnsmasqScopeNets, r s
 		return
 	}
 	if p, err := addr.Prefix(length); err == nil {
-		nets.v6 = append(nets.v6, p)
+		nets.v6 = append(nets.v6, dnsmasqNet6{prefix: p, start: addr})
 	}
 }
 
@@ -563,7 +572,7 @@ func isIPv6HostPart(addr netip.Addr) bool {
 
 // addConstructedNetwork6 records the network of a range dnsmasq constructs
 // from the constructor interface's address; see addRangeNetworks6.
-func addConstructedNetwork6(doc *schema.OpnSenseDocument, nets *dnsmasqScopeNets, constructor string) {
+func addConstructedNetwork6(doc *schema.OpnSenseDocument, nets *dnsmasqScopeNets, constructor, start string) {
 	iface, ok := doc.Interfaces.Items[constructor]
 	if !ok {
 		return
@@ -581,7 +590,14 @@ func addConstructedNetwork6(doc *schema.OpnSenseDocument, nets *dnsmasqScopeNets
 		return
 	}
 	if p, err := ifPrefix.Addr().Prefix(dnsmasqIPv6Prefix); err == nil {
-		nets.v6 = append(nets.v6, p)
+		// The range starts at the interface's /64 with its own host part
+		// (setaddr6part).
+		from := p.Addr().As16()
+		if host, err := netip.ParseAddr(start); err == nil && host.Is6() {
+			h := host.As16()
+			copy(from[8:], h[8:])
+		}
+		nets.v6 = append(nets.v6, dnsmasqNet6{prefix: p, start: netip.AddrFrom16(from)})
 	}
 }
 
@@ -690,8 +706,8 @@ func applyDnsmasqOptions(scope *common.DHCPScope, options []schema.DNSMasqDHCPOp
 // DHCP reservations into static leases. The template writes a dhcp-host line
 // for an entry with a client id, or with a hardware address holding a colon.
 //
-// A host entry names no interface; dnsmasq applies it on the range whose
-// subnet holds its address (dnsmasq(8), --dhcp-host). Each address places
+// A host entry names no interface; dnsmasq applies it on the network that
+// holds its address (dnsmasq(8), --dhcp-host). Each address places
 // the lease on one scope, see dnsmasqLeaseTargets, and the lease is attached
 // once to each scope its addresses reach. An entry with no address goes to
 // the only scope with an IPv4 range. An entry with no home is reported rather
@@ -799,19 +815,41 @@ func dnsmasqLeaseTargets(nets []dnsmasqScopeNets, ips string, fallback int) []in
 // -1. For IPv4 the ranges are tried in three tiers (dnsmasqRangeNetwork4):
 // local ranges whose interface network the config shows, then ranges on an
 // interface with no static IPv4 network, whose network is an estimate, then
-// relayed ranges. The first scope with a range whose network holds addr, in
-// the earliest tier that has one, serves it, so an address a range on a known
-// network holds never goes to an estimated or relayed one. For IPv6 it is the
-// first scope whose ranges' prefixes hold it.
+// relayed ranges. A scope with a range whose network holds addr, in the
+// earliest tier that has one, serves it, so an address a range on a known
+// network holds never goes to an estimated or relayed one. For IPv6 it is a
+// scope whose ranges' prefixes hold it.
+//
+// dnsmasq matches a reservation on a network, not on one range
+// (is_config_in_context), so when several scopes qualify the one with a range
+// that holds addr and starts nearest it takes it. The order of the ranges in
+// the config must not decide: it changes nothing dnsmasq does. A range that
+// does not hold addr never ranks its scope.
 func dnsmasqScopeHolding(nets []dnsmasqScopeNets, addr netip.Addr) int {
-	contains := func(p netip.Prefix) bool { return p.Contains(addr) }
-	if addr.Is6() {
+	// starts gives the starts of a scope's ranges that hold addr.
+	nearest := func(starts func(dnsmasqScopeNets) []netip.Addr) int {
+		best, bestDist := -1, [16]byte{}
 		for i := range nets {
-			if slices.ContainsFunc(nets[i].v6, contains) {
-				return i
+			for _, start := range starts(nets[i]) {
+				if d := xorDistance(start, addr); best < 0 || bytes.Compare(d[:], bestDist[:]) < 0 {
+					best, bestDist = i, d
+				}
 			}
 		}
-		return -1
+
+		return best
+	}
+	if addr.Is6() {
+		return nearest(func(n dnsmasqScopeNets) []netip.Addr {
+			var starts []netip.Addr
+			for _, n6 := range n.v6 {
+				if n6.prefix.Contains(addr) {
+					starts = append(starts, n6.start)
+				}
+			}
+
+			return starts
+		})
 	}
 	tiers := []func(dnsmasqNet4) bool{
 		func(n dnsmasqNet4) bool { return n.local && !n.dynamic },
@@ -819,16 +857,32 @@ func dnsmasqScopeHolding(nets []dnsmasqScopeNets, addr netip.Addr) int {
 		func(n dnsmasqNet4) bool { return !n.local },
 	}
 	for _, tier := range tiers {
-		for i := range nets {
-			if slices.ContainsFunc(nets[i].v4, func(n dnsmasqNet4) bool {
-				return tier(n) && n.contains(addr)
-			}) {
-				return i
+		if i := nearest(func(n dnsmasqScopeNets) []netip.Addr {
+			var starts []netip.Addr
+			for _, n4 := range n.v4 {
+				if tier(n4) && n4.contains(addr) {
+					starts = append(starts, uintIPv4(n4.start))
+				}
 			}
+
+			return starts
+		}); i >= 0 {
+			return i
 		}
 	}
 
 	return -1
+}
+
+// xorDistance returns how far apart two addresses are as their XOR: the
+// longer the prefix they share, the smaller it is.
+func xorDistance(a, b netip.Addr) [16]byte {
+	d, o := a.As16(), b.As16()
+	for i := range d {
+		d[i] ^= o[i]
+	}
+
+	return d
 }
 
 // interfaceNetworkHolds reports whether the network of the named interface

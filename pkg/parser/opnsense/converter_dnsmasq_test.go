@@ -1345,10 +1345,24 @@ func rangeNetworksDynamicCases() []rangeNetworks4Case {
 		},
 		{
 			name: "a masked range on an interface the config does not define stays relayed",
-			ranges: `<dhcp_ranges><start_addr>10.50.0.100</start_addr><end_addr>10.50.0.199</end_addr></dhcp_ranges>` +
+			// Both ranges hold the host; in one tier the nearer start, the
+			// first range's, takes it.
+			ranges: `<dhcp_ranges><start_addr>10.0.99.200</start_addr><end_addr>10.0.99.250</end_addr></dhcp_ranges>` +
 				`<dhcp_ranges><interface>opt9</interface><start_addr>10.0.99.100</start_addr>` +
 				`<end_addr>10.0.99.199</end_addr><subnet_mask>255.255.255.0</subnet_mask></dhcp_ranges>`,
-			host: "10.0.99.150", wantScope: 0, wantSubnet: []string{"10.0.0.0/8", ""},
+			host: "10.0.99.201", wantScope: 0, wantSubnet: []string{"10.0.0.0/8", ""},
+		},
+		{
+			// The first scope's .151 range starts nearest the host but does
+			// not hold it, so its .100 range ranks it and the second wins.
+			name: "a range that does not hold the address does not rank its scope",
+			ranges: `<dhcp_ranges><interface>opt8</interface><start_addr>10.0.99.100</start_addr>` +
+				`<end_addr>10.0.99.120</end_addr><subnet_mask>255.255.255.0</subnet_mask></dhcp_ranges>` +
+				`<dhcp_ranges><interface>opt8</interface><start_addr>10.0.99.151</start_addr>` +
+				`<end_addr>10.0.99.151</end_addr><subnet_mask>255.255.255.255</subnet_mask></dhcp_ranges>` +
+				`<dhcp_ranges><interface>opt9</interface><start_addr>10.0.99.148</start_addr>` +
+				`<end_addr>10.0.99.149</end_addr><subnet_mask>255.255.255.0</subnet_mask></dhcp_ranges>`,
+			host: "10.0.99.150", wantScope: 1, wantSubnet: []string{"", ""},
 		},
 	}
 }
@@ -1392,6 +1406,14 @@ func rangeNetworks6Cases() []rangeNetworks4Case {
 			ranges: `<dhcp_ranges><start_addr>0:0:0:0:0:0:0:1000</start_addr>` +
 				`<end_addr>0:0:0:0:0:0:0:2000</end_addr></dhcp_ranges>`,
 			host: "fd00:9::50", wantScope: -1, wantSubnet: []string{""},
+		},
+		{
+			// The constructed range starts at fd00:2::1000, nearer the host
+			// than the literal range listed before it.
+			name: "a constructed range is ranked by its start under the interface's prefix",
+			ranges: `<dhcp_ranges><interface>opt9</interface><start_addr>fd00:2::2000</start_addr>` +
+				`<end_addr>fd00:2::2fff</end_addr></dhcp_ranges>` + constructed("opt2", "64"),
+			host: "fd00:2::1050", wantScope: 1, wantSubnet: []string{"", ""},
 		},
 		{
 			name:   "a range constructed on a /48 serves the /64 around the address",
@@ -1518,9 +1540,10 @@ func TestConverter_Dnsmasq_GlobalOptionDoesNotPairScopes(t *testing.T) {
 }
 
 // TestConverter_Dnsmasq_SharedNetworkRangesPairByRange pairs ranges that share
-// one relayed network by the range, not by the reservations the converter
-// puts on the first of them. The changes to scopes themselves are checked;
-// reservations can still appear to move between such ranges.
+// one relayed network by the range. A reservation goes to the range starting
+// nearest its address, whatever the order of the ranges, so listing them in
+// another order changes nothing. Deleting the range a reservation is on moves
+// it to the one left.
 func TestConverter_Dnsmasq_SharedNetworkRangesPairByRange(t *testing.T) {
 	t.Parallel()
 
@@ -1555,7 +1578,11 @@ func TestConverter_Dnsmasq_SharedNetworkRangesPairByRange(t *testing.T) {
 			name: "a relayed /24 split in two, first deleted (a9)",
 			old:  wrap(masked("172.20.1.100", "172.20.1.149") + masked("172.20.1.150", "172.20.1.199") + p),
 			new:  wrap(masked("172.20.1.150", "172.20.1.199") + p),
-			want: []string{"dhcpd.dnsmasq[172.20.1.0/24,172.20.1.100]"},
+			want: []string{
+				"dhcpd.dnsmasq[172.20.1.0/24,172.20.1.100]",
+				"dhcpd.dnsmasq[172.20.1.0/24,172.20.1.150].staticmap[aa:bb:cc:dd:ee:01]",
+				"dhcpd.dnsmasq[172.20.1.0/24,172.20.1.150].staticmap[aa:bb:cc:dd:ee:02]",
+			},
 		},
 		{
 			name: "one range removed and one added beside an unchanged one (d2b)",
@@ -1567,25 +1594,28 @@ func TestConverter_Dnsmasq_SharedNetworkRangesPairByRange(t *testing.T) {
 			name: "two DHCPv6 ranges in one relayed /64 listed in the other order (v6r)",
 			old:  wrap(v6a + v6b + h6),
 			new:  wrap(v6b + v6a + h6),
-			want: nil,
+			want: []string{},
 		},
 		{
 			name: "two DHCPv6 ranges with two reservations listed in the other order (v6r2)",
 			old:  wrap(v6a + v6b + h6 + host("h7", "fd00:9::51", "62")),
 			new:  wrap(v6b + v6a + h6 + host("h7", "fd00:9::51", "62")),
-			want: nil,
+			want: []string{},
 		},
 		{
 			name: "the first of two DHCPv6 ranges in one relayed /64 deleted (v6d)",
 			old:  wrap(v6a + v6b + h6),
 			new:  wrap(v6b + h6),
-			want: []string{"dhcpd.dnsmasq[fd00:9::/64,fd00:9::100]"},
+			want: []string{
+				"dhcpd.dnsmasq[fd00:9::/64,fd00:9::100]",
+				"dhcpd.dnsmasq[fd00:9::/64,fd00:9::200].staticmap[aa:bb:cc:dd:ee:61]",
+			},
 		},
 		{
 			name: "two ranges listed in the other order (a6)",
 			old:  wrap(s1 + s2 + h),
 			new:  wrap(s2 + s1 + h),
-			want: nil,
+			want: []string{},
 		},
 	}
 
@@ -1595,13 +1625,7 @@ func TestConverter_Dnsmasq_SharedNetworkRangesPairByRange(t *testing.T) {
 
 			oldDevice, _ := parseDnsmasqConfig(t, tt.old, "")
 			newDevice, _ := parseDnsmasqConfig(t, tt.new, "")
-			var scopePaths []string
-			for _, path := range diffPaths(oldDevice, newDevice) {
-				if !strings.Contains(path, ".staticmap[") {
-					scopePaths = append(scopePaths, path)
-				}
-			}
-			assert.Equal(t, tt.want, scopePaths)
+			assert.Equal(t, tt.want, diffPaths(oldDevice, newDevice))
 		})
 	}
 }
