@@ -220,6 +220,12 @@ func TestRedMode_AntiLockoutOnWAN_EndToEnd(t *testing.T) {
 			name: "pfsense", fixture: "pfsense/config-pfSense.xml", pfSense: true,
 			ssh: pfSenseSSHAnchor, withSSH: pfSenseSSHAnchor + pfSenseSSHEnabled,
 		},
+		{
+			// The switch as configs older than version 18.9 keep it. The
+			// fixture is at 19.1, where the converter still reads it as on.
+			name: "pfsense legacy switch", fixture: "pfsense/config-pfSense.xml", pfSense: true,
+			ssh: pfSenseSSHAnchor, withSSH: pfSenseSSHAnchor + "<enablesshd/>",
+		},
 	}
 
 	for _, vendor := range vendors {

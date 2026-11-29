@@ -85,9 +85,10 @@ func TestComputeStatistics_PacketFilterDisabled(t *testing.T) {
 	}
 
 	// The device above scores only for its HTTPS GUI once the loaded-rule
-	// credit is withdrawn; a bare device with one rule scores nothing.
+	// credit is withdrawn; a bare device with one rule scores only the 10
+	// points for SSH being off.
 	bare := &common.CommonDevice{System: common.System{PacketFilterDisabled: true}}
-	if got := analysis.ComputeSecurityScore(bare, &common.Statistics{TotalFirewallRules: 1}); got != 0 {
-		t.Errorf("loaded-rule credit with filtering off = %d, want 0", got)
+	if got := analysis.ComputeSecurityScore(bare, &common.Statistics{TotalFirewallRules: 1}); got != 10 {
+		t.Errorf("score with filtering off = %d, want 10, with no loaded-rule credit", got)
 	}
 }

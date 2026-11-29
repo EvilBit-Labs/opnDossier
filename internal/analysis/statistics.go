@@ -289,7 +289,7 @@ func ComputeTotalConfigItems(stats *common.Statistics) int {
 }
 
 // ComputeSecurityScore returns a security score based on detected security features,
-// firewall rules, HTTPS Web GUI usage, SSH group configuration, and IDS/IPS enablement.
+// firewall rules, HTTPS Web GUI usage, SSH being off or limited to a group, and IDS/IPS enablement.
 // The score is capped at MaxSecurityScore. Returns 0 when cfg or stats is nil.
 func ComputeSecurityScore(cfg *common.CommonDevice, stats *common.Statistics) int {
 	if cfg == nil || stats == nil {
@@ -312,8 +312,9 @@ func ComputeSecurityScore(cfg *common.CommonDevice, stats *common.Statistics) in
 		score += 15
 	}
 
-	// SSH configuration
-	if cfg.System.SSH.Group != "" {
+	// SSH is off or limited to a group. A group alone says nothing: both
+	// vendors keep it with SSH off, and an open daemon must not score.
+	if !cfg.System.SSH.Enabled || cfg.System.SSH.Group != "" {
 		score += 10
 	}
 

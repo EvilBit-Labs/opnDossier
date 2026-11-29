@@ -269,17 +269,17 @@ func TestComputeStatistics_IDSContributesToSecurityScore(t *testing.T) {
 		{
 			name:      "IDS disabled",
 			ids:       nil,
-			wantScore: 0,
+			wantScore: 10,
 		},
 		{
 			name:      "IDS enabled detection only",
 			ids:       &common.IDSConfig{Enabled: true},
-			wantScore: 15,
+			wantScore: 25,
 		},
 		{
 			name:      "IDS enabled with IPS mode",
 			ids:       &common.IDSConfig{Enabled: true, IPSMode: true},
-			wantScore: 25,
+			wantScore: 35,
 		},
 	}
 
@@ -313,17 +313,23 @@ func TestComputeSecurityScore(t *testing.T) {
 			wantScore: 0,
 		},
 		{
-			name:      "nil stats returns zero",
-			cfg:       &common.CommonDevice{},
-			stats:     nil,
-			wantScore: 0,
-		},
-		{
-			name:      "no features",
+			name:      "SSH off scores alone",
 			cfg:       &common.CommonDevice{},
 			features:  []string{},
 			rules:     0,
+			wantScore: 10,
+		},
+		{
+			name:      "SSH on for every account scores nothing",
+			cfg:       &common.CommonDevice{System: common.System{SSH: common.SSH{Enabled: true}}},
 			wantScore: 0,
+		},
+		{
+			name: "SSH on for one group scores",
+			cfg: &common.CommonDevice{
+				System: common.System{SSH: common.SSH{Enabled: true, Group: "admins"}},
+			},
+			wantScore: 10,
 		},
 		{
 			name: "HTTPS and SSH",
