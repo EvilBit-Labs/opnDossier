@@ -5,14 +5,14 @@ go 1.26.0
 toolchain go1.27.4
 
 require (
-	github.com/charmbracelet/fang v1.0.0
+	github.com/charmbracelet/fang v1.0.1
 	github.com/charmbracelet/glamour v1.0.0
 	github.com/charmbracelet/lipgloss v1.1.1-0.20250404203927-76690c660834
-	github.com/charmbracelet/log v1.0.0
+	github.com/charmbracelet/log v1.0.1
 	github.com/clbanning/mxj v1.8.4
 	github.com/go-playground/validator/v10 v10.30.6
-	github.com/k3a/html2text v1.5.1
-	github.com/nao1215/markdown v1.1.3
+	github.com/k3a/html2text v1.5.2
+	github.com/nao1215/markdown v1.3.0
 	github.com/sebdah/goldie/v2 v2.8.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
