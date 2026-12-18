@@ -163,7 +163,7 @@ Network interface configuration including VLANs and gateways.
 | `DHCPHostname`                                    | `string`       | `interfaces.<name>.dhcphostname`                                    | Optional    |
 | `Media`                                           | `string`       | `interfaces.<name>.media`                                           | Optional    |
 | `MediaOpt`                                        | `string`       | `interfaces.<name>.mediaopt`                                        | Optional    |
-| `DHCP6IaPdLen`                                    | `int`          | `interfaces.<name>.dhcp6IaPdLen`                                    | Optional    |
+| `DHCP6IaPdLen`                                    | `string`       | `interfaces.<name>.dhcp6IaPdLen`                                    | Optional    |
 | `Track6Interface`                                 | `string`       | `interfaces.<name>.track6Interface`                                 | Optional    |
 | `Track6PrefixID`                                  | `string`       | `interfaces.<name>.track6PrefixId`                                  | Optional    |
 | `AliasAddress`                                    | `string`       | `interfaces.<name>.aliasAddress`                                    | Optional    |
