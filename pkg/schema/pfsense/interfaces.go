@@ -12,6 +12,14 @@ import (
 // Interface represents a pfSense network interface configuration.
 // It is a copy-on-write fork of opnsense.Interface with Enable changed from
 // string to BoolFlag, because pfSense uses presence-based <enable/> elements.
+//
+// DHCP6IaPdLen is a string, not an int. The GUI stores the prefix delegation
+// size as a bit count from 0 to 16 or as "none", which requests no prefix
+// delegation at all (interfaces.inc tests the value with is_numeric). "none"
+// is the first option, and the GUI preselects it when a DHCPv6 interface has no
+// value. An int rejects "none", and that error would fail the parse of the
+// whole config. The value is kept as written and is not mapped into the common
+// model.
 type Interface struct {
 	Enable              opnsense.BoolFlag     `xml:"enable,omitempty"              json:"enable,omitempty"              yaml:"enable,omitempty"`
 	If                  string                `xml:"if,omitempty"                  json:"if,omitempty"                  yaml:"if,omitempty"`
@@ -33,7 +41,7 @@ type Interface struct {
 	DHCPHostname        string                `xml:"dhcphostname,omitempty"        json:"dhcphostname,omitempty"        yaml:"dhcphostname,omitempty"`
 	Media               string                `xml:"media,omitempty"               json:"media,omitempty"               yaml:"media,omitempty"`
 	MediaOpt            string                `xml:"mediaopt,omitempty"            json:"mediaopt,omitempty"            yaml:"mediaopt,omitempty"`
-	DHCP6IaPdLen        int                   `xml:"dhcp6-ia-pd-len,omitempty"     json:"dhcp6IaPdLen,omitempty"        yaml:"dhcp6IaPdLen,omitempty"`
+	DHCP6IaPdLen        string                `xml:"dhcp6-ia-pd-len,omitempty"     json:"dhcp6IaPdLen,omitempty"        yaml:"dhcp6IaPdLen,omitempty"`
 	Track6Interface     string                `xml:"track6-interface,omitempty"    json:"track6Interface,omitempty"     yaml:"track6Interface,omitempty"`
 	Track6PrefixID      string                `xml:"track6-prefix-id,omitempty"    json:"track6PrefixId,omitempty"      yaml:"track6PrefixId,omitempty"`
 	AliasAddress        string                `xml:"alias-address,omitempty"       json:"aliasAddress,omitempty"        yaml:"aliasAddress,omitempty"`
