@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package pfsense provides a pfSense-specific parser and converter that
 // transforms pfsense.Document (pkg/schema/pfsense, imported without an alias
 // and therefore not usable as a doc-link target within this package) into the

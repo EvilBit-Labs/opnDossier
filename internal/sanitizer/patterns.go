@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package sanitizer provides functionality to redact sensitive information
 // from OPNsense configuration files.
 package sanitizer

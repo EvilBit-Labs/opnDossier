@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package parser_test contains compile-time assertions that lock the shape of
 // the public pkg/parser API surface before v1.5 tags. Any time a method is
 // added to a public interface, or a concrete implementation drifts from its

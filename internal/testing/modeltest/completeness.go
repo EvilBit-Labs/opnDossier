@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 //go:build completeness
 
 // Package modeltest provides testing utilities for verifying model completeness

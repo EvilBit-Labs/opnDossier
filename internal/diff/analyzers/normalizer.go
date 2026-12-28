@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package analyzers provides semantic analysis utilities for diff comparisons.
 package analyzers
 

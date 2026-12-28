@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 package diff
 
 // addressUnknown is the fallback label used when a rule source or destination address is empty.

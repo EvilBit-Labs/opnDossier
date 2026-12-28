@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package config deprecation-warning regression tests.
 //
 // These tests pin the v1.x→v2.0 migration signal produced by

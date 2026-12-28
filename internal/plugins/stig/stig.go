@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package stig provides a compliance plugin for STIG security controls.
 package stig
 

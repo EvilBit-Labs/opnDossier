@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package builder constructs the markdown sections that make up an
 // opnDossier report. This file centralizes the column-header strings
 // that the report tables share — every builder_*.go assembles tables

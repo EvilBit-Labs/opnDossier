@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package validator provides comprehensive validation functionality for OPNsense configuration files.
 // It validates system settings, network interfaces, DHCP server configuration, firewall rules,
 // NAT rules, user and group settings, and sysctl tunables to ensure configuration integrity

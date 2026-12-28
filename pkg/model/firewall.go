@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 package model
 
 // FirewallRuleType represents the action taken by a firewall rule.

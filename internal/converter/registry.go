@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package converter provides functionality to convert device configurations to various formats.
 package converter
 

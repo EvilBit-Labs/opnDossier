@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package racedetect reports whether the binary was built with the Go race
 // detector enabled.
 //

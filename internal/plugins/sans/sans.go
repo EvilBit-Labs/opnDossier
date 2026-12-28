@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package sans provides a compliance plugin for SANS security controls.
 package sans
 

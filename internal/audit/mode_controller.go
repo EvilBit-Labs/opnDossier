@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package audit provides security audit functionality for OPNsense configurations
 // against industry-standard compliance frameworks through a plugin-based architecture.
 package audit

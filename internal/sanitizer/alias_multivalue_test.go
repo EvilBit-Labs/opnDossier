@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package sanitizer test file. This file intentionally mirrors
 // pfsense_alias_multivalue_test.go structurally (GOTCHAS §9.1: dupl fires
 // bidirectionally on both sides of a duplicate pair) — each vendor fixture
