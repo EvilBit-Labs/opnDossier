@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"charm.land/glamour/v2"
 	"github.com/EvilBit-Labs/opnDossier/internal/constants"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -434,6 +435,21 @@ func TestWrapRenderedLine_OSCHyperlink(t *testing.T) {
 			segments := wrapRenderedLine(tt.line, 5)
 			assert.Len(t, segments, 2)
 			assert.Equal(t, tt.line, strings.Join(segments, ""))
+
+			// Text ending exactly at the width: the closing sequence stays on
+			// that line, where alone it would print as a blank one.
+			assert.Len(t, wrapRenderedLine(tt.line, 10), 1)
 		})
+	}
+}
+
+// TestStandardStyle_BuildsARenderer guards the Glamour v2 port, which dropped
+// the "auto" style the custom theme asks for.
+func TestStandardStyle_BuildsARenderer(t *testing.T) {
+	t.Parallel()
+
+	for _, style := range []string{Auto, Notty, "ascii", "dark", "light"} {
+		_, err := glamour.NewTermRenderer(glamour.WithStandardStyle(standardStyle(style)))
+		assert.NoError(t, err, "style %q", style)
 	}
 }

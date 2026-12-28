@@ -201,7 +201,12 @@ func wrapRenderedLine(line string, width int) []string {
 		i += size
 	}
 
-	if builder.Len() > 0 || len(segments) == 0 {
+	switch {
+	case builder.Len() > 0 && visible == 0 && len(segments) > 0:
+		// Only escape sequences are left, such as a color reset or a hyperlink
+		// close. On a line of their own they would print as a blank line.
+		segments[len(segments)-1] += builder.String()
+	case builder.Len() > 0 || len(segments) == 0:
 		segments = append(segments, builder.String())
 	}
 
