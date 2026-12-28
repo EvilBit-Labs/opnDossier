@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 package cfgparser
 
 // This file statically proves handleStartElement in xml.go has exactly one

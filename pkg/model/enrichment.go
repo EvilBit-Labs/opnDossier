@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 package model
 
 // Statistics contains calculated statistics about a device configuration.

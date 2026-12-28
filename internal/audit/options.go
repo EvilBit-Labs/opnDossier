@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 package audit
 
 // Options contains configuration for audit report generation.

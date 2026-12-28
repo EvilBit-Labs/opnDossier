@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package sanitizer test file covering the whole-value-first fix for
 // redactValueTokens: a PEM-armored secret or OpenVPN static-key envelope in
 // a field whose name matches no FieldPattern previously leaked in cleartext,

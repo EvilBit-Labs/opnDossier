@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 package opnsense
 
 // Netsnmp is the os-net-snmp plugin's configuration, stored under

@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package opnsense provides an OPNsense-specific parser and converter that
 // transforms [schema.OpnSenseDocument] (pkg/schema/opnsense) into the
 // platform-agnostic [common.CommonDevice] (pkg/model). The bracketed names

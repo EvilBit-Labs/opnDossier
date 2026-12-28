@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package parser provides the factory for creating device-specific parsers that
 // transform vendor configuration files into the platform-agnostic CommonDevice
 // model (pkg/model.CommonDevice).

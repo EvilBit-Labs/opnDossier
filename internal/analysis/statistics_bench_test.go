@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Benchmarks for ComputeStatistics.
 //
 // BenchmarkComputeStatistics covers the two map-allocation paths — the

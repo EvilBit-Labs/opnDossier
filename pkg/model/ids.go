@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 package model
 
 // IDSConfig contains intrusion detection/prevention (Suricata) configuration.

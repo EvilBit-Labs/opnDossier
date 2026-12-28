@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package builder provides programmatic report building functionality for device configurations.
 package builder
 

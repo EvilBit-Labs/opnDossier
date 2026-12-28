@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package logging provides centralized logging functionality for the opnDossier application.
 package logging
 

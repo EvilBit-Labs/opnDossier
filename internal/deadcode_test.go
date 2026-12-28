@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 //go:build deadcode
 
 // This file is gated behind the `deadcode` build tag so that `go test ./...`,

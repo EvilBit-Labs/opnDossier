@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package internal holds repo-wide build-graph assertions and nothing else.
 //
 // It intentionally contains no non-test Go files, so `go build ./internal`

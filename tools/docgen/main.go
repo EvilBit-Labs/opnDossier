@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package main generates model reference documentation from Go types.
 //
 //go:build ignore

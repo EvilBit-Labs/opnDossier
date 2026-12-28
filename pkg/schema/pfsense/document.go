@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package pfsense defines the XML schema types for pfSense configuration files.
 //
 // This package heavily reuses types from [github.com/EvilBit-Labs/opnDossier/pkg/schema/opnsense]

@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package cmd provides the command-line interface for opnDossier.
 package cmd
 

@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 package analysis
 
 import common "github.com/EvilBit-Labs/opnDossier/pkg/model"

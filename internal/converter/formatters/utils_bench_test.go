@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Benchmarks for EscapeTableContent dispatch paths.
 //
 // EscapeTableContent has three meaningful paths: nil, the unnamed-string

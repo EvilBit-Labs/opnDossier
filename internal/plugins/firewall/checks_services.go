@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package firewall provides a compliance plugin for firewall-specific security checks.
 package firewall
 
