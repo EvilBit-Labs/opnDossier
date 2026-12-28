@@ -225,7 +225,9 @@ func TestTerminalFormatter_Format_ChangeSymbols(t *testing.T) {
 // Render always emits color there, so the writer must drop it for a
 // destination that is not a terminal, such as a pipe, a file or this buffer.
 func TestTerminalFormatters_RedirectedOutputIsPlain(t *testing.T) {
-	t.Parallel()
+	// A forced-color variable in the developer's shell would style a buffer.
+	t.Setenv("CLICOLOR_FORCE", "")
+	t.Setenv("TTY_FORCE", "")
 
 	result := diff.NewResult()
 	result.AddChange(diff.Change{
@@ -244,8 +246,6 @@ func TestTerminalFormatters_RedirectedOutputIsPlain(t *testing.T) {
 
 	for name, newFormatter := range formatters {
 		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
 			var buf bytes.Buffer
 			require.NoError(t, newFormatter(&buf).Format(result))
 

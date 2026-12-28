@@ -14,6 +14,10 @@ import (
 // plain text, grouped by section, when stdout is not a terminal: Lip Gloss
 // drops the styling for a pipe.
 func TestOutputConfigStyled_Redirected(t *testing.T) {
+	// A forced-color variable in the developer's shell would style a pipe.
+	t.Setenv("CLICOLOR_FORCE", "")
+	t.Setenv("TTY_FORCE", "")
+
 	values := []ConfigValue{
 		{Key: "format", Value: "markdown", Source: sourceDefault},
 		{Key: "verbose", Value: false, Source: sourceDefault},

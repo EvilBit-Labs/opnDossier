@@ -125,7 +125,8 @@ func runConfigValidate(cmd *cobra.Command, args []string) error {
 		Foreground(lipgloss.Color("14")). // Cyan
 		Underline(true)
 
-	fmt.Fprintf(styled(os.Stdout), "%s %s\n",
+	out := styled(os.Stdout)
+	fmt.Fprintf(out, "%s %s\n",
 		successStyle.Render("Valid:"),
 		pathStyle.Render(configPath),
 	)
@@ -134,8 +135,8 @@ func runConfigValidate(cmd *cobra.Command, args []string) error {
 		warnStyle := lipgloss.NewStyle().
 			Foreground(lipgloss.Color("11")). // Yellow
 			Italic(true)
-		fmt.Fprintln(styled(os.Stdout))
-		fmt.Fprintln(styled(os.Stdout), warnStyle.Render("Note: Unknown keys were found but ignored."))
+		fmt.Fprintln(out)
+		fmt.Fprintln(out, warnStyle.Render("Note: Unknown keys were found but ignored."))
 	}
 
 	return nil
@@ -143,6 +144,7 @@ func runConfigValidate(cmd *cobra.Command, args []string) error {
 
 // reportYAMLError reports a YAML parsing error with line number if available.
 func reportYAMLError(configPath string, content []byte, err error) error {
+	errOut := styled(os.Stderr)
 	lineNum := extractYAMLLineNumber(err)
 
 	errorStyle := lipgloss.NewStyle().
@@ -157,20 +159,20 @@ func reportYAMLError(configPath string, content []byte, err error) error {
 		Foreground(lipgloss.Color("11")). // Yellow
 		Bold(true)
 
-	fmt.Fprintf(styled(os.Stderr), "%s %s\n",
+	fmt.Fprintf(errOut, "%s %s\n",
 		errorStyle.Render("YAML syntax error in:"),
 		pathStyle.Render(configPath),
 	)
 
 	if lineNum > 0 {
-		fmt.Fprintf(styled(os.Stderr), "%s %d\n",
+		fmt.Fprintf(errOut, "%s %d\n",
 			lineStyle.Render("Line:"),
 			lineNum,
 		)
 		showLineContext(content, lineNum)
 	}
 
-	fmt.Fprintf(styled(os.Stderr), "\n%s %s\n",
+	fmt.Fprintf(errOut, "\n%s %s\n",
 		errorStyle.Render("Error:"),
 		err.Error(),
 	)
@@ -199,6 +201,7 @@ func extractYAMLLineNumber(err error) int {
 // showLineContext displays the lines around the error. The styled writer
 // drops or reduces the styling to suit stderr.
 func showLineContext(content []byte, lineNum int) {
+	errOut := styled(os.Stderr)
 	scanner := bufio.NewScanner(strings.NewReader(string(content)))
 	currentLine := 0
 	contextLines := 2 // Show 2 lines before and after
@@ -218,7 +221,7 @@ func showLineContext(content []byte, lineNum int) {
 		Foreground(lipgloss.Color("9")). // Red
 		Bold(true)
 
-	fmt.Fprintln(styled(os.Stderr))
+	fmt.Fprintln(errOut)
 
 	for scanner.Scan() {
 		currentLine++
@@ -226,13 +229,13 @@ func showLineContext(content []byte, lineNum int) {
 			lineNumStr := lineNumStyle.Render(fmt.Sprintf("%4d |", currentLine))
 
 			if currentLine == lineNum {
-				fmt.Fprintf(styled(os.Stderr), "%s %s %s\n",
+				fmt.Fprintf(errOut, "%s %s %s\n",
 					markerStyle.Render(">>>"),
 					lineNumStr,
 					errorLineStyle.Render(scanner.Text()),
 				)
 			} else {
-				fmt.Fprintf(styled(os.Stderr), "    %s %s\n",
+				fmt.Fprintf(errOut, "    %s %s\n",
 					lineNumStr,
 					contextStyle.Render(scanner.Text()),
 				)
@@ -313,6 +316,7 @@ func findUnknownKeys(raw map[string]any) []string {
 
 // reportUnknownKeys reports unknown configuration keys as warnings.
 func reportUnknownKeys(configPath string, keys []string) {
+	errOut := styled(os.Stderr)
 	warnStyle := lipgloss.NewStyle().
 		Foreground(lipgloss.Color("11")). // Yellow
 		Bold(true)
@@ -321,20 +325,21 @@ func reportUnknownKeys(configPath string, keys []string) {
 		Foreground(lipgloss.Color("14")). // Cyan
 		Italic(true)
 
-	fmt.Fprintf(styled(os.Stderr), "%s %s\n",
+	fmt.Fprintf(errOut, "%s %s\n",
 		warnStyle.Render("Warning: Unknown configuration keys in"),
 		configPath,
 	)
 
 	for _, key := range keys {
-		fmt.Fprintf(styled(os.Stderr), "  - %s\n", keyStyle.Render(key))
+		fmt.Fprintf(errOut, "  - %s\n", keyStyle.Render(key))
 	}
 
-	fmt.Fprintln(styled(os.Stderr))
+	fmt.Fprintln(errOut)
 }
 
 // reportConfigError reports a configuration validation error.
 func reportConfigError(configPath string, err error) error {
+	errOut := styled(os.Stderr)
 	errorStyle := lipgloss.NewStyle().
 		Foreground(lipgloss.Color("9")). // Red
 		Bold(true)
@@ -343,12 +348,12 @@ func reportConfigError(configPath string, err error) error {
 		Foreground(lipgloss.Color("14")). // Cyan
 		Underline(true)
 
-	fmt.Fprintf(styled(os.Stderr), "%s %s\n",
+	fmt.Fprintf(errOut, "%s %s\n",
 		errorStyle.Render("Configuration error in:"),
 		pathStyle.Render(configPath),
 	)
 
-	fmt.Fprintf(styled(os.Stderr), "\n%s %s\n",
+	fmt.Fprintf(errOut, "\n%s %s\n",
 		errorStyle.Render("Error:"),
 		err.Error(),
 	)

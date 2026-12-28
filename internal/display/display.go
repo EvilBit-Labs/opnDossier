@@ -15,6 +15,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/EvilBit-Labs/opnDossier/internal/constants"
 	"github.com/EvilBit-Labs/opnDossier/internal/converter"
+	"github.com/charmbracelet/colorprofile"
 )
 
 // Theme and terminal color constants used throughout the display package.
@@ -252,7 +253,9 @@ func (td *TerminalDisplay) Display(ctx context.Context, markdownContent string) 
 	default:
 	}
 
-	fmt.Print(wrapRenderedOutput(out, td.options.WrapWidth))
+	// Glamour v2 writes OSC 8 hyperlinks whatever the style, so the rendered
+	// text goes through the writer that drops escape codes for a pipe or file.
+	fmt.Fprint(colorprofile.NewWriter(os.Stdout, os.Environ()), wrapRenderedOutput(out, td.options.WrapWidth))
 
 	// Add navigation hints placeholder for future paging support
 	if td.shouldShowNavigationHints() {

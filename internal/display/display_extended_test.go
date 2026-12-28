@@ -402,3 +402,38 @@ func TestGetThemeByNameEdgeCases(t *testing.T) {
 		})
 	}
 }
+
+// TestWrapRenderedLine_OSCHyperlink guards the Glamour v2 port: it writes OSC 8
+// hyperlinks, which have no visible width and must never be split.
+func TestWrapRenderedLine_OSCHyperlink(t *testing.T) {
+	t.Parallel()
+
+	const (
+		openBEL  = "\x1b]8;id=1;https://intranet.example.com/wiki\a"
+		closeBEL = "\x1b]8;;\a"
+		openST   = "\x1b]8;;https://intranet.example.com/wiki\x1b\\"
+		closeST  = "\x1b]8;;\x1b\\"
+	)
+
+	tests := []struct {
+		name string
+		line string
+	}{
+		{name: "BEL terminated", line: "ab " + openBEL + "link" + closeBEL + " cd"},
+		{name: "ST terminated", line: "ab " + openST + "link" + closeST + " cd"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// Ten visible characters: the line fits and stays whole.
+			assert.Equal(t, []string{tt.line}, wrapRenderedLine(tt.line, 11))
+
+			// Narrower: it wraps on visible characters, sequences intact.
+			segments := wrapRenderedLine(tt.line, 5)
+			assert.Len(t, segments, 2)
+			assert.Equal(t, tt.line, strings.Join(segments, ""))
+		})
+	}
+}

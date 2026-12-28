@@ -144,8 +144,9 @@ func wrapRenderedOutput(output string, width int) string {
 }
 
 // wrapRenderedLine splits a single rendered line into segments of at most width
-// visible characters. ANSI CSI escape sequences (e.g. color codes) are passed
-// through without counting toward visible width. Multi-byte UTF-8 characters
+// visible characters. ANSI CSI escape sequences (e.g. color codes) and OSC
+// sequences (e.g. hyperlinks) are passed through without counting toward
+// visible width. Multi-byte UTF-8 characters
 // are decoded as whole runes so they are never split mid-sequence.
 func wrapRenderedLine(line string, width int) []string {
 	if width <= 0 {
@@ -168,6 +169,21 @@ func wrapRenderedLine(line string, width int) []string {
 				}
 				end++
 				break
+			}
+			builder.WriteString(line[i:end])
+			i = end
+			continue
+		}
+
+		// OSC sequence, such as the OSC 8 hyperlinks Glamour v2 writes: it runs
+		// to BEL or to ST (ESC \) and has no visible width.
+		if line[i] == '\x1b' && i+1 < len(line) && line[i+1] == ']' {
+			end := len(line)
+			if bel := strings.IndexByte(line[i:], '\a'); bel >= 0 {
+				end = i + bel + 1
+			}
+			if st := strings.Index(line[i:], "\x1b\\"); st >= 0 && i+st+len("\x1b\\") < end {
+				end = i + st + len("\x1b\\")
 			}
 			builder.WriteString(line[i:end])
 			i = end

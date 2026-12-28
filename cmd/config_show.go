@@ -211,6 +211,7 @@ func outputConfigJSON(values []ConfigValue) error {
 // styled writer drops or reduces the styling to suit stdout. The styles set
 // no margins, which would reach a pipe as lines of spaces.
 func outputConfigStyled(values []ConfigValue) error {
+	out := styled(os.Stdout)
 	// Define styles
 	titleStyle := lipgloss.NewStyle().
 		Bold(true).
@@ -233,8 +234,8 @@ func outputConfigStyled(values []ConfigValue) error {
 		Italic(true)
 
 	// Print title
-	fmt.Fprintln(styled(os.Stdout), titleStyle.Render("opnDossier Effective Configuration"))
-	fmt.Fprintln(styled(os.Stdout))
+	fmt.Fprintln(out, titleStyle.Render("opnDossier Effective Configuration"))
+	fmt.Fprintln(out)
 
 	// Group values by section
 	currentSection := ""
@@ -247,11 +248,11 @@ func outputConfigStyled(values []ConfigValue) error {
 
 		// Print section header if changed
 		if section != currentSection && section != "" {
-			fmt.Fprintln(styled(os.Stdout))
+			fmt.Fprintln(out)
 			sectionStyle := lipgloss.NewStyle().
 				Bold(true).
 				Foreground(lipgloss.Color("11")) // Yellow
-			fmt.Fprintln(styled(os.Stdout), sectionStyle.Render("["+section+"]"))
+			fmt.Fprintln(out, sectionStyle.Render("["+section+"]"))
 			currentSection = section
 		}
 
@@ -267,7 +268,7 @@ func outputConfigStyled(values []ConfigValue) error {
 		}
 
 		// Print the configuration line
-		fmt.Fprintf(styled(os.Stdout), "%s %s %s\n",
+		fmt.Fprintf(out, "%s %s %s\n",
 			keyStyle.Render(v.Key+":"),
 			valueStyle.Render(valueStr),
 			sourceStyled,

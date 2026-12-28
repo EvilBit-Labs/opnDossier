@@ -224,7 +224,8 @@ func runConfigInit(cmd *cobra.Command, _ []string) error {
 		Foreground(lipgloss.Color("14")). // Cyan
 		Underline(true)
 
-	fmt.Fprintf(styled(os.Stdout), "%s %s\n",
+	out := styled(os.Stdout)
+	fmt.Fprintf(out, "%s %s\n",
 		successStyle.Render("Created configuration file:"),
 		pathStyle.Render(outputPath),
 	)
@@ -233,8 +234,8 @@ func runConfigInit(cmd *cobra.Command, _ []string) error {
 		Foreground(lipgloss.Color("8")). // Gray
 		Italic(true)
 
-	fmt.Fprintln(styled(os.Stdout))
-	fmt.Fprintln(styled(os.Stdout), tipStyle.Render("Tip: Edit the file and uncomment options you want to customize."))
+	fmt.Fprintln(out)
+	fmt.Fprintln(out, tipStyle.Render("Tip: Edit the file and uncomment options you want to customize."))
 
 	return nil
 }

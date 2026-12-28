@@ -12,6 +12,10 @@ import (
 // TestShowLineContext_Redirected verifies that showLineContext outputs context
 // lines around an error line, and no styling when stderr is not a terminal.
 func TestShowLineContext_Redirected(t *testing.T) {
+	// A forced-color variable in the developer's shell would style a pipe.
+	t.Setenv("CLICOLOR_FORCE", "")
+	t.Setenv("TTY_FORCE", "")
+
 	content := []byte("line 1\nline 2\nline 3\nline 4 with error\nline 5\nline 6\nline 7")
 
 	output := captureStderr(t, func() {
