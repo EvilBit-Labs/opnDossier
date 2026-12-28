@@ -436,9 +436,11 @@ func TestWrapRenderedLine_OSCHyperlink(t *testing.T) {
 			assert.Len(t, segments, 2)
 			assert.Equal(t, tt.line, strings.Join(segments, ""))
 
-			// Text ending exactly at the width: the closing sequence stays on
-			// that line, where alone it would print as a blank one.
-			assert.Len(t, wrapRenderedLine(tt.line, 10), 1)
+			// The line ends with the closing sequence, right after the visible
+			// text reaches the width. On a line of its own the sequence would
+			// print as a blank line.
+			closed := strings.TrimSuffix(tt.line, " cd")
+			assert.Equal(t, []string{closed}, wrapRenderedLine(closed, 7))
 		})
 	}
 }
