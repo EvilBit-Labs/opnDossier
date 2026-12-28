@@ -7,7 +7,7 @@
 # build-platform stage so multi-arch buildx runs do not depend on target-arch
 # emulation for `RUN` steps.
 # ─────────────────────────────────────────────────────────────────────────────
-FROM --platform=$BUILDPLATFORM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS runtime-assets
+FROM --platform=$BUILDPLATFORM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS runtime-assets
 
 RUN apk --no-cache add ca-certificates tzdata
 

@@ -11,18 +11,18 @@ require (
 	github.com/charmbracelet/log v1.0.1
 	github.com/clbanning/mxj v1.8.4
 	github.com/go-playground/validator/v10 v10.30.6
-	github.com/k3a/html2text v1.5.2
+	github.com/k3a/html2text v1.5.3
 	github.com/nao1215/markdown v1.3.0
 	github.com/sebdah/goldie/v2 v2.8.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
 	github.com/spf13/viper v1.21.0
 	github.com/stretchr/testify v1.12.1
-	github.com/yuin/goldmark v1.8.7
+	github.com/yuin/goldmark v1.8.8
 	github.com/yuin/goldmark-emoji v1.0.6
 	go.uber.org/automaxprocs v1.6.0
-	golang.org/x/term v0.48.0
-	golang.org/x/text v0.44.0
+	golang.org/x/term v0.49.0
+	golang.org/x/text v0.45.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
@@ -103,6 +103,6 @@ require (
 	golang.org/x/exp v0.0.0-20260824195058-e88cd73687aa // indirect; upstream policy: x/exp ships only as pseudo-versions
 	golang.org/x/net v0.62.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 	gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c // indirect; no tagged release (test-only transitive of gopkg.in/yaml.v3)
 )
