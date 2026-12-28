@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 //go:build legacy_bench
 
 // Package cfgparser provides functionality to parse OPNsense configuration files.

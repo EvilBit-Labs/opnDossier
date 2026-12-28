@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package firewall — benchmarks and call-count regression tests that lock in
 // the single-pass RunChecks contract established when the separate
 // EvaluatedControlIDs method was removed. See PERF-H1/H2 and TEST-H4.

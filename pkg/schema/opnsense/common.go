@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package opnsense defines the data structures for OPNsense configurations.
 //
 // This package provides comprehensive data models for OPNsense firewall configurations,

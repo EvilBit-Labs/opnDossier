@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package parser_test contains goldie-backed snapshots of the full `go doc
 // -all` output for each public pkg/ package. Any accidental change to the
 // exported surface — a renamed type, a new method, a rewritten doc comment,

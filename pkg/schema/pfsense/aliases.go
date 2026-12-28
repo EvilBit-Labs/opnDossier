@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 package pfsense
 
 // Alias represents a single pfSense firewall alias definition (a "named

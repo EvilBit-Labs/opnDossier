@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package diff provides configuration comparison functionality for OPNsense configurations.
 package diff
 

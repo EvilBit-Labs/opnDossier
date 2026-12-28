@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Benchmarks for the firewall-rules markdown table builder.
 //
 // BenchmarkFirewallRulesTable is the merge gate for NATS-38: it locks in the

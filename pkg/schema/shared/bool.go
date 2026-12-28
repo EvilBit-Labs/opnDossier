@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package shared provides schema-layer primitives reused across device-specific
 // schemas (OPNsense, pfSense). The types and helpers here handle the common
 // problem of XML-encoded configuration data whose textual encoding varies

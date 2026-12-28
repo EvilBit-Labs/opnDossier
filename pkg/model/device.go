@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package model provides platform-agnostic domain structs for representing
 // firewall device configurations. These types normalize XML-specific quirks
 // (presence-based booleans, *string pointers, map-keyed collections) into

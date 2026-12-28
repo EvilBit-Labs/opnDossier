@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package stig — benchmarks and call-count regression tests that lock in the
 // single-pass RunChecks contract (see PERF-H1, PERF-H2, TEST-H4).
 package stig

@@ -509,7 +509,12 @@ git commit -m "feat(api)!: change configuration file format"
 
 Follow the [Google Go Style Guide](https://google.github.io/styleguide/go/) and project conventions:
 
+Every `.go` file starts with the copyright and license header, followed by a blank line. `TestGoFilesCarryLicenseHeader` fails on a file without it.
+
 ```go
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package documentation is required
 // Package cmd provides the command-line interface for opnDossier.
 package cmd

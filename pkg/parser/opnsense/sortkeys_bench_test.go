@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Focused micro-benchmark for the converter "sorted map keys" idiom.
 //
 // NATS-38 finding 4 proposes replacing slices.Sorted(maps.Keys(items))

@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 package pfsense
 
 // collectNonEmpty returns a slice containing only non-empty strings from the input.

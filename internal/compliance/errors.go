@@ -1,3 +1,6 @@
+// Copyright The opnDossier Authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package compliance provides error definitions and interfaces for compliance plugins.
 package compliance
 
