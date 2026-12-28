@@ -102,7 +102,7 @@ func TestIsPlaceholder_EveryFieldDefeatsPlaceholder_NoFieldIsSilentlyUncovered(t
 						)
 					}
 
-					entry, ok := populated.Interface().(placeholderReporter)
+					entry, ok := reflect.TypeAssert[placeholderReporter](populated)
 					if !ok {
 						t.Fatalf("%s does not implement placeholderReporter", tt.name)
 					}
