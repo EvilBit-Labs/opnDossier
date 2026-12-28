@@ -171,7 +171,7 @@ func NewTerminalDisplayWithOptions(opts Options) *TerminalDisplay {
 	var renderer *glamour.TermRenderer
 	var rendererErr error
 	if opts.EnableColors {
-		glamourStyle := DetermineGlamourStyle(&opts)
+		glamourStyle := standardStyle(DetermineGlamourStyle(&opts))
 		glamourOpts := []glamour.TermRendererOption{
 			glamour.WithStandardStyle(glamourStyle),
 		}
@@ -191,6 +191,16 @@ func NewTerminalDisplayWithOptions(opts Options) *TerminalDisplay {
 		renderer:    renderer,
 		rendererErr: rendererErr,
 	}
+}
+
+// standardStyle maps "auto" to a style Glamour v2 ships. v2 dropped the "auto"
+// style, so passing it on fails renderer construction and the report falls
+// back to raw markdown.
+func standardStyle(style string) string {
+	if style == Auto {
+		return autoDetectTheme().GlamourStyle
+	}
+	return style
 }
 
 // NewTerminalDisplayWithMarkdownOptions creates a TerminalDisplay with markdown options.
