@@ -10,7 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/lipgloss/v2"
 	"github.com/spf13/cobra"
 )
 
@@ -215,33 +215,26 @@ func runConfigInit(cmd *cobra.Command, _ []string) error {
 		return fmt.Errorf("failed to write configuration file: %w", err)
 	}
 
-	// Check if styling should be applied (respect TERM=dumb and NO_COLOR)
-	if useStylesCheck() {
-		// Output success message with styling
-		successStyle := lipgloss.NewStyle().
-			Foreground(lipgloss.Color("10")). // Green
-			Bold(true)
+	// The styled writer drops or reduces the styling to suit stdout.
+	successStyle := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("10")). // Green
+		Bold(true)
 
-		pathStyle := lipgloss.NewStyle().
-			Foreground(lipgloss.Color("14")). // Cyan
-			Underline(true)
+	pathStyle := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("14")). // Cyan
+		Underline(true)
 
-		fmt.Printf("%s %s\n",
-			successStyle.Render("Created configuration file:"),
-			pathStyle.Render(outputPath),
-		)
+	fmt.Fprintf(styled(os.Stdout), "%s %s\n",
+		successStyle.Render("Created configuration file:"),
+		pathStyle.Render(outputPath),
+	)
 
-		tipStyle := lipgloss.NewStyle().
-			Foreground(lipgloss.Color("8")). // Gray
-			Italic(true)
+	tipStyle := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("8")). // Gray
+		Italic(true)
 
-		fmt.Println()
-		fmt.Println(tipStyle.Render("Tip: Edit the file and uncomment options you want to customize."))
-	} else {
-		// Plain output for dumb terminals / CI environments
-		fmt.Printf("Created configuration file: %s\n", outputPath)
-		fmt.Println("\nTip: Edit the file and uncomment options you want to customize.")
-	}
+	fmt.Fprintln(styled(os.Stdout))
+	fmt.Fprintln(styled(os.Stdout), tipStyle.Render("Tip: Edit the file and uncomment options you want to customize."))
 
 	return nil
 }

@@ -70,7 +70,7 @@ update-deps: _update-mise _update-go _update-python _update-precommit
 
 [private]
 _update-mise:
-    @mise upgrade --bump --local --before 7d
+    @mise upgrade --bump --local --before 2d
 
 [private]
 _update-go:

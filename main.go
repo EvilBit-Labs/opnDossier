@@ -9,9 +9,9 @@ import (
 	"log"
 	"os"
 
+	"charm.land/fang/v2"
 	"github.com/EvilBit-Labs/opnDossier/cmd"
 	"github.com/EvilBit-Labs/opnDossier/internal/constants"
-	"github.com/charmbracelet/fang"
 	"go.uber.org/automaxprocs/maxprocs"
 )
 

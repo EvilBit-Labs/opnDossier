@@ -5,6 +5,7 @@ package formatters
 
 import (
 	"bytes"
+	"io"
 	"strings"
 	"testing"
 
@@ -18,7 +19,7 @@ func TestNewTerminalFormatter(t *testing.T) {
 	formatter := NewTerminalFormatter(&buf)
 
 	assert.NotNil(t, formatter)
-	assert.Equal(t, &buf, formatter.writer)
+	assert.NotNil(t, formatter.writer)
 }
 
 func TestTerminalFormatter_Format_NoChanges(t *testing.T) {
@@ -220,46 +221,36 @@ func TestTerminalFormatter_Format_ChangeSymbols(t *testing.T) {
 	}
 }
 
-func TestShouldUseStyles(t *testing.T) {
-	tests := []struct {
-		name     string
-		termVar  string
-		colorVar string
-		expected bool
-	}{
-		{
-			name:     "normal terminal",
-			termVar:  "xterm",
-			colorVar: "",
-			expected: true,
-		},
-		{
-			name:     "dumb terminal",
-			termVar:  "dumb",
-			colorVar: "",
-			expected: false,
-		},
-		{
-			name:     "no color environment",
-			termVar:  "xterm",
-			colorVar: "1",
-			expected: false,
-		},
-		{
-			name:     "dumb terminal with no color",
-			termVar:  "dumb",
-			colorVar: "1",
-			expected: false,
-		},
+// TestTerminalFormatters_RedirectedOutputIsPlain guards the Lip Gloss v2 port:
+// Render always emits color there, so the writer must drop it for a
+// destination that is not a terminal, such as a pipe, a file or this buffer.
+func TestTerminalFormatters_RedirectedOutputIsPlain(t *testing.T) {
+	t.Parallel()
+
+	result := diff.NewResult()
+	result.AddChange(diff.Change{
+		Type:           diff.ChangeAdded,
+		Section:        diff.SectionFirewall,
+		Path:           "filter.rule[uuid=123]",
+		Description:    "Added rule: Allow SSH",
+		SecurityImpact: "high",
+		NewValue:       "type=pass, proto=tcp, dst=any:22",
+	})
+
+	formatters := map[string]func(io.Writer) Formatter{
+		"unified":      func(w io.Writer) Formatter { return NewTerminalFormatter(w) },
+		"side-by-side": func(w io.Writer) Formatter { return NewSideBySideFormatter(w) },
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Setenv("TERM", tt.termVar)
-			t.Setenv("NO_COLOR", tt.colorVar)
+	for name, newFormatter := range formatters {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 
-			result := shouldUseStyles()
-			assert.Equal(t, tt.expected, result)
+			var buf bytes.Buffer
+			require.NoError(t, newFormatter(&buf).Format(result))
+
+			assert.Contains(t, buf.String(), "Added rule: Allow SSH")
+			assert.NotContains(t, buf.String(), "\x1b")
 		})
 	}
 }

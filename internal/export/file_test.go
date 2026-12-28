@@ -15,8 +15,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
+	"charm.land/glamour/v2"
 	"github.com/EvilBit-Labs/opnDossier/internal/converter"
-	"github.com/charmbracelet/glamour"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/yuin/goldmark"

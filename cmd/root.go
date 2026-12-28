@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 
+	charmLog "charm.land/log/v2"
 	"github.com/EvilBit-Labs/opnDossier/internal/config"
 	"github.com/EvilBit-Labs/opnDossier/internal/constants"
 	"github.com/EvilBit-Labs/opnDossier/internal/logging"
@@ -18,7 +19,6 @@ import (
 	_ "github.com/EvilBit-Labs/opnDossier/pkg/parser/opnsense"       // self-registers OPNsense parser via init()
 	pfparser "github.com/EvilBit-Labs/opnDossier/pkg/parser/pfsense" // self-registers pfSense parser via init()
 	"github.com/EvilBit-Labs/opnDossier/pkg/schema/pfsense"
-	charmLog "github.com/charmbracelet/log"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )

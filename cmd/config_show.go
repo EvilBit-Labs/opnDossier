@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"strings"
 
+	"charm.land/lipgloss/v2"
 	"github.com/EvilBit-Labs/opnDossier/internal/config"
-	"github.com/charmbracelet/lipgloss"
 	"github.com/spf13/cobra"
 )
 
@@ -207,18 +207,14 @@ func outputConfigJSON(values []ConfigValue) error {
 	return nil
 }
 
-// outputConfigStyled outputs configuration values with Lipgloss styling.
+// outputConfigStyled outputs configuration values with Lipgloss styling. The
+// styled writer drops or reduces the styling to suit stdout. The styles set
+// no margins, which would reach a pipe as lines of spaces.
 func outputConfigStyled(values []ConfigValue) error {
-	// Check if styling should be applied (respect TERM=dumb and NO_COLOR)
-	if !useStylesCheck() {
-		return outputConfigPlain(values)
-	}
-
 	// Define styles
 	titleStyle := lipgloss.NewStyle().
 		Bold(true).
-		Foreground(lipgloss.Color("12")). // Blue
-		MarginBottom(1)
+		Foreground(lipgloss.Color("12")) // Blue
 
 	keyStyle := lipgloss.NewStyle().
 		Foreground(lipgloss.Color("14")). // Cyan
@@ -237,8 +233,8 @@ func outputConfigStyled(values []ConfigValue) error {
 		Italic(true)
 
 	// Print title
-	fmt.Println(titleStyle.Render("opnDossier Effective Configuration"))
-	fmt.Println()
+	fmt.Fprintln(styled(os.Stdout), titleStyle.Render("opnDossier Effective Configuration"))
+	fmt.Fprintln(styled(os.Stdout))
 
 	// Group values by section
 	currentSection := ""
@@ -251,12 +247,11 @@ func outputConfigStyled(values []ConfigValue) error {
 
 		// Print section header if changed
 		if section != currentSection && section != "" {
-			fmt.Println()
+			fmt.Fprintln(styled(os.Stdout))
 			sectionStyle := lipgloss.NewStyle().
 				Bold(true).
-				Foreground(lipgloss.Color("11")). // Yellow
-				MarginTop(1)
-			fmt.Println(sectionStyle.Render("[" + section + "]"))
+				Foreground(lipgloss.Color("11")) // Yellow
+			fmt.Fprintln(styled(os.Stdout), sectionStyle.Render("["+section+"]"))
 			currentSection = section
 		}
 
@@ -272,42 +267,11 @@ func outputConfigStyled(values []ConfigValue) error {
 		}
 
 		// Print the configuration line
-		fmt.Printf("%s %s %s\n",
+		fmt.Fprintf(styled(os.Stdout), "%s %s %s\n",
 			keyStyle.Render(v.Key+":"),
 			valueStyle.Render(valueStr),
 			sourceStyled,
 		)
-	}
-
-	return nil
-}
-
-// outputConfigPlain outputs configuration values without styling for dumb terminals.
-func outputConfigPlain(values []ConfigValue) error {
-	fmt.Println("opnDossier Effective Configuration")
-	fmt.Println()
-
-	// Group values by section
-	currentSection := ""
-	for _, v := range values {
-		// Determine section from key
-		section := ""
-		if strings.Contains(v.Key, ".") {
-			section = strings.Split(v.Key, ".")[0]
-		}
-
-		// Print section header if changed
-		if section != currentSection && section != "" {
-			fmt.Println()
-			fmt.Println("[" + section + "]")
-			currentSection = section
-		}
-
-		// Format value for display
-		valueStr := formatValueForDisplay(v.Value)
-
-		// Print the configuration line
-		fmt.Printf("  %-35s %-25s (%s)\n", v.Key+":", valueStr, v.Source)
 	}
 
 	return nil

@@ -10,9 +10,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestOutputConfigPlain verifies that outputConfigPlain writes plain-text
-// configuration output without lipgloss styling, grouped by section.
-func TestOutputConfigPlain(t *testing.T) {
+// TestOutputConfigStyled_Redirected verifies that outputConfigStyled writes
+// plain text, grouped by section, when stdout is not a terminal: Lip Gloss
+// drops the styling for a pipe.
+func TestOutputConfigStyled_Redirected(t *testing.T) {
 	values := []ConfigValue{
 		{Key: "format", Value: "markdown", Source: sourceDefault},
 		{Key: "verbose", Value: false, Source: sourceDefault},
@@ -22,9 +23,12 @@ func TestOutputConfigPlain(t *testing.T) {
 	}
 
 	output := captureStdout(t, func() {
-		err := outputConfigPlain(values)
+		err := outputConfigStyled(values)
 		require.NoError(t, err)
 	})
+
+	assert.NotContains(t, output, "\x1b", "a redirected stdout must get no escape codes")
+	assert.NotRegexp(t, `(?m)^ +$`, output, "no line of spaces may reach a pipe")
 
 	// Verify header
 	assert.Contains(t, output, "opnDossier Effective Configuration")
@@ -41,11 +45,11 @@ func TestOutputConfigPlain(t *testing.T) {
 	assert.Contains(t, output, sourceConfigured)
 }
 
-// TestOutputConfigPlainEmptyValues verifies that outputConfigPlain handles
+// TestOutputConfigStyled_EmptyValues verifies that outputConfigStyled handles
 // an empty values slice without errors.
-func TestOutputConfigPlainEmptyValues(t *testing.T) {
+func TestOutputConfigStyled_EmptyValues(t *testing.T) {
 	output := captureStdout(t, func() {
-		err := outputConfigPlain([]ConfigValue{})
+		err := outputConfigStyled([]ConfigValue{})
 		require.NoError(t, err)
 	})
 
