@@ -965,10 +965,25 @@ Brief description of changes
 
 ### Review Process
 
+Every change reaches `main` through a pull request. A pull request is acceptable when all four of these hold:
+
 1. **Automated Checks** - All CI checks must pass
 2. **Code Review** - At least one maintainer review
 3. **Testing** - Ensure comprehensive test coverage
 4. **Documentation** - Verify docs are updated
+
+The maintainer reviews the full diff on GitHub and leaves findings as review comments. The author answers or fixes each one, and every review thread is resolved before the merge. Automated reviewers (CodeRabbit, Copilot) also comment, but only a maintainer's review counts toward item 2.
+
+A reviewer checks that:
+
+- Formatting, linting, and tests pass (`just ci-check`)
+- Error handling includes context
+- No secrets are hardcoded
+- Input is validated at boundaries
+- Documentation is updated in the same pull request
+- The change follows established patterns and architecture
+- New behavior has tests, and a bug fix has a test that fails without the fix
+- Commits carry a DCO sign-off, and AI assistance is disclosed per the [AI Usage Policy](AI_POLICY.md)
 
 ## Release Process
 
