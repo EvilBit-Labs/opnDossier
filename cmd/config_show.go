@@ -222,8 +222,7 @@ func outputConfigStyled(values []ConfigValue) error {
 		Width(configKeyColumnWidth)
 
 	valueStyle := lipgloss.NewStyle().
-		Foreground(lipgloss.Color("15")). // White
-		Width(configValueColumnWidth)
+		Foreground(lipgloss.Color("15")) // White
 
 	sourceDefaultStyle := lipgloss.NewStyle().
 		Foreground(lipgloss.Color("8")). // Gray
@@ -270,7 +269,8 @@ func outputConfigStyled(values []ConfigValue) error {
 		// Print the configuration line
 		fmt.Fprintf(out, "%s %s %s\n",
 			keyStyle.Render(v.Key+":"),
-			valueStyle.Render(valueStr),
+			// Padded here, not with Width, which wraps a long path across lines.
+			valueStyle.Render(fmt.Sprintf("%-*s", configValueColumnWidth, valueStr)),
 			sourceStyled,
 		)
 	}
