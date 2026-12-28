@@ -9,14 +9,21 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// TestShowLineContextPlain verifies that showLineContextPlain outputs
-// context lines around an error line without any styling.
-func TestShowLineContextPlain(t *testing.T) {
+// TestShowLineContext_Redirected verifies that showLineContext outputs context
+// lines around an error line, and no styling when stderr is not a terminal.
+func TestShowLineContext_Redirected(t *testing.T) {
+	// A forced-color variable in the developer's shell would style a pipe.
+	t.Setenv("CLICOLOR_FORCE", "")
+	t.Setenv("TTY_FORCE", "")
+
 	content := []byte("line 1\nline 2\nline 3\nline 4 with error\nline 5\nline 6\nline 7")
 
 	output := captureStderr(t, func() {
-		showLineContextPlain(content, 4)
+		showLineContext(content, 4)
 	})
+
+	assert.NotContains(t, output, "\x1b", "a redirected stderr must get no escape codes")
+	assert.Contains(t, output, ">>>    4 | line 4 with error")
 
 	// Verify context lines are shown (2 lines before and after)
 	assert.Contains(t, output, "line 2")
@@ -29,13 +36,13 @@ func TestShowLineContextPlain(t *testing.T) {
 	assert.Contains(t, output, ">>>")
 }
 
-// TestShowLineContextPlainAtStart verifies context display when the
-// error line is near the beginning of the file.
-func TestShowLineContextPlainAtStart(t *testing.T) {
+// TestShowLineContext_AtStart verifies context display when the error line is
+// near the beginning of the file.
+func TestShowLineContext_AtStart(t *testing.T) {
 	content := []byte("error line\nline 2\nline 3")
 
 	output := captureStderr(t, func() {
-		showLineContextPlain(content, 1)
+		showLineContext(content, 1)
 	})
 
 	assert.Contains(t, output, ">>>")

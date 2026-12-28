@@ -11,20 +11,15 @@ import (
 	"slices"
 	"strings"
 
+	"charm.land/lipgloss/v2"
 	"github.com/EvilBit-Labs/opnDossier/internal/diff"
-	"github.com/charmbracelet/lipgloss"
-)
-
-// Terminal environment constants.
-const (
-	termEnvVar    = "TERM"
-	noColorEnvVar = "NO_COLOR"
-	termDumb      = "dumb"
+	"github.com/charmbracelet/colorprofile"
 )
 
 // TerminalFormatter formats diff results for terminal output.
 type TerminalFormatter struct {
-	writer    io.Writer
+	writer io.Writer
+	// useStyles is true outside tests: the writer decides what styling to keep.
 	useStyles bool
 	styles    terminalStyles
 }
@@ -47,17 +42,18 @@ type terminalStyles struct {
 
 // NewTerminalFormatter creates a new terminal formatter.
 func NewTerminalFormatter(writer io.Writer) *TerminalFormatter {
-	useStyles := shouldUseStyles()
 	return &TerminalFormatter{
-		writer:    writer,
-		useStyles: useStyles,
-		styles:    createStyles(useStyles),
+		writer:    styledWriter(writer),
+		useStyles: true,
+		styles:    createStyles(true),
 	}
 }
 
-// shouldUseStyles determines if styled output should be used.
-func shouldUseStyles() bool {
-	return os.Getenv(termEnvVar) != termDumb && os.Getenv(noColorEnvVar) == ""
+// styledWriter wraps w in the writer Lip Gloss prints through. Lip Gloss v2
+// renders full color whatever the destination, and this writer fits it to w:
+// no styling for a pipe or file, fewer colors for a limited terminal.
+func styledWriter(w io.Writer) io.Writer {
+	return colorprofile.NewWriter(w, os.Environ())
 }
 
 // createStyles creates the lipgloss styles for terminal output.

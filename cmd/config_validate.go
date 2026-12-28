@@ -8,13 +8,15 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 
+	"charm.land/lipgloss/v2"
 	"github.com/EvilBit-Labs/opnDossier/internal/config"
-	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/colorprofile"
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 )
@@ -25,17 +27,12 @@ const ExitConfigValidationError = 5
 // Line number display width for context output.
 const lineNumberWidth = 6
 
-// Terminal environment constants.
-const (
-	termEnvVar    = "TERM"
-	noColorEnvVar = "NO_COLOR"
-	termDumb      = "dumb"
-)
-
-// useStylesCheck returns true if terminal styling should be applied.
-// Respects TERM=dumb and NO_COLOR environment variables.
-func useStylesCheck() bool {
-	return os.Getenv(termEnvVar) != termDumb && os.Getenv(noColorEnvVar) == ""
+// styled wraps f in the writer Lip Gloss prints through. Lip Gloss v2 renders
+// full color whatever the destination, and this writer fits it to f: no styling
+// for a pipe or file, fewer colors for a limited terminal. It is built per call
+// so that it follows os.Stdout and os.Stderr when a test swaps them.
+func styled(f *os.File) io.Writer {
+	return colorprofile.NewWriter(f, os.Environ())
 }
 
 // configValidateCmd validates a configuration file.
@@ -119,34 +116,27 @@ func runConfigValidate(cmd *cobra.Command, args []string) error {
 		return reportConfigError(configPath, err)
 	}
 
-	// Success
-	if useStylesCheck() {
-		successStyle := lipgloss.NewStyle().
-			Foreground(lipgloss.Color("10")). // Green
-			Bold(true)
+	// Success. The styled writer drops or reduces the styling to suit stdout.
+	successStyle := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("10")). // Green
+		Bold(true)
 
-		pathStyle := lipgloss.NewStyle().
-			Foreground(lipgloss.Color("14")). // Cyan
-			Underline(true)
+	pathStyle := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("14")). // Cyan
+		Underline(true)
 
-		fmt.Printf("%s %s\n",
-			successStyle.Render("Valid:"),
-			pathStyle.Render(configPath),
-		)
+	out := styled(os.Stdout)
+	fmt.Fprintf(out, "%s %s\n",
+		successStyle.Render("Valid:"),
+		pathStyle.Render(configPath),
+	)
 
-		if len(unknownKeys) > 0 {
-			warnStyle := lipgloss.NewStyle().
-				Foreground(lipgloss.Color("11")). // Yellow
-				Italic(true)
-			fmt.Println()
-			fmt.Println(warnStyle.Render("Note: Unknown keys were found but ignored."))
-		}
-	} else {
-		fmt.Printf("Valid: %s\n", configPath)
-		if len(unknownKeys) > 0 {
-			fmt.Println()
-			fmt.Println("Note: Unknown keys were found but ignored.")
-		}
+	if len(unknownKeys) > 0 {
+		warnStyle := lipgloss.NewStyle().
+			Foreground(lipgloss.Color("11")). // Yellow
+			Italic(true)
+		fmt.Fprintln(out)
+		fmt.Fprintln(out, warnStyle.Render("Note: Unknown keys were found but ignored."))
 	}
 
 	return nil
@@ -154,46 +144,38 @@ func runConfigValidate(cmd *cobra.Command, args []string) error {
 
 // reportYAMLError reports a YAML parsing error with line number if available.
 func reportYAMLError(configPath string, content []byte, err error) error {
+	errOut := styled(os.Stderr)
 	lineNum := extractYAMLLineNumber(err)
 
-	if useStylesCheck() {
-		errorStyle := lipgloss.NewStyle().
-			Foreground(lipgloss.Color("9")). // Red
-			Bold(true)
+	errorStyle := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("9")). // Red
+		Bold(true)
 
-		pathStyle := lipgloss.NewStyle().
-			Foreground(lipgloss.Color("14")). // Cyan
-			Underline(true)
+	pathStyle := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("14")). // Cyan
+		Underline(true)
 
-		lineStyle := lipgloss.NewStyle().
-			Foreground(lipgloss.Color("11")). // Yellow
-			Bold(true)
+	lineStyle := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("11")). // Yellow
+		Bold(true)
 
-		fmt.Fprintf(os.Stderr, "%s %s\n",
-			errorStyle.Render("YAML syntax error in:"),
-			pathStyle.Render(configPath),
+	fmt.Fprintf(errOut, "%s %s\n",
+		errorStyle.Render("YAML syntax error in:"),
+		pathStyle.Render(configPath),
+	)
+
+	if lineNum > 0 {
+		fmt.Fprintf(errOut, "%s %d\n",
+			lineStyle.Render("Line:"),
+			lineNum,
 		)
-
-		if lineNum > 0 {
-			fmt.Fprintf(os.Stderr, "%s %d\n",
-				lineStyle.Render("Line:"),
-				lineNum,
-			)
-			showLineContext(content, lineNum)
-		}
-
-		fmt.Fprintf(os.Stderr, "\n%s %s\n",
-			errorStyle.Render("Error:"),
-			err.Error(),
-		)
-	} else {
-		fmt.Fprintf(os.Stderr, "YAML syntax error in: %s\n", configPath)
-		if lineNum > 0 {
-			fmt.Fprintf(os.Stderr, "Line: %d\n", lineNum)
-			showLineContextPlain(content, lineNum)
-		}
-		fmt.Fprintf(os.Stderr, "\nError: %s\n", err.Error())
+		showLineContext(content, lineNum)
 	}
+
+	fmt.Fprintf(errOut, "\n%s %s\n",
+		errorStyle.Render("Error:"),
+		err.Error(),
+	)
 
 	ExitWithCode(ExitConfigValidationError)
 	return nil // unreachable, but satisfies return
@@ -216,8 +198,10 @@ func extractYAMLLineNumber(err error) int {
 	return 0
 }
 
-// showLineContext displays the lines around the error with styling.
+// showLineContext displays the lines around the error. The styled writer
+// drops or reduces the styling to suit stderr.
 func showLineContext(content []byte, lineNum int) {
+	errOut := styled(os.Stderr)
 	scanner := bufio.NewScanner(strings.NewReader(string(content)))
 	currentLine := 0
 	contextLines := 2 // Show 2 lines before and after
@@ -237,7 +221,7 @@ func showLineContext(content []byte, lineNum int) {
 		Foreground(lipgloss.Color("9")). // Red
 		Bold(true)
 
-	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(errOut)
 
 	for scanner.Scan() {
 		currentLine++
@@ -245,39 +229,16 @@ func showLineContext(content []byte, lineNum int) {
 			lineNumStr := lineNumStyle.Render(fmt.Sprintf("%4d |", currentLine))
 
 			if currentLine == lineNum {
-				fmt.Fprintf(os.Stderr, "%s %s %s\n",
+				fmt.Fprintf(errOut, "%s %s %s\n",
 					markerStyle.Render(">>>"),
 					lineNumStr,
 					errorLineStyle.Render(scanner.Text()),
 				)
 			} else {
-				fmt.Fprintf(os.Stderr, "    %s %s\n",
+				fmt.Fprintf(errOut, "    %s %s\n",
 					lineNumStr,
 					contextStyle.Render(scanner.Text()),
 				)
-			}
-		}
-		if currentLine > lineNum+contextLines {
-			break
-		}
-	}
-}
-
-// showLineContextPlain displays the lines around the error without styling.
-func showLineContextPlain(content []byte, lineNum int) {
-	scanner := bufio.NewScanner(strings.NewReader(string(content)))
-	currentLine := 0
-	contextLines := 2 // Show 2 lines before and after
-
-	fmt.Fprintln(os.Stderr)
-
-	for scanner.Scan() {
-		currentLine++
-		if currentLine >= lineNum-contextLines && currentLine <= lineNum+contextLines {
-			if currentLine == lineNum {
-				fmt.Fprintf(os.Stderr, ">>> %4d | %s\n", currentLine, scanner.Text())
-			} else {
-				fmt.Fprintf(os.Stderr, "    %4d | %s\n", currentLine, scanner.Text())
 			}
 		}
 		if currentLine > lineNum+contextLines {
@@ -355,57 +316,47 @@ func findUnknownKeys(raw map[string]any) []string {
 
 // reportUnknownKeys reports unknown configuration keys as warnings.
 func reportUnknownKeys(configPath string, keys []string) {
-	if useStylesCheck() {
-		warnStyle := lipgloss.NewStyle().
-			Foreground(lipgloss.Color("11")). // Yellow
-			Bold(true)
+	errOut := styled(os.Stderr)
+	warnStyle := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("11")). // Yellow
+		Bold(true)
 
-		keyStyle := lipgloss.NewStyle().
-			Foreground(lipgloss.Color("14")). // Cyan
-			Italic(true)
+	keyStyle := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("14")). // Cyan
+		Italic(true)
 
-		fmt.Fprintf(os.Stderr, "%s %s\n",
-			warnStyle.Render("Warning: Unknown configuration keys in"),
-			configPath,
-		)
+	fmt.Fprintf(errOut, "%s %s\n",
+		warnStyle.Render("Warning: Unknown configuration keys in"),
+		configPath,
+	)
 
-		for _, key := range keys {
-			fmt.Fprintf(os.Stderr, "  - %s\n", keyStyle.Render(key))
-		}
-	} else {
-		fmt.Fprintf(os.Stderr, "Warning: Unknown configuration keys in %s\n", configPath)
-		for _, key := range keys {
-			fmt.Fprintf(os.Stderr, "  - %s\n", key)
-		}
+	for _, key := range keys {
+		fmt.Fprintf(errOut, "  - %s\n", keyStyle.Render(key))
 	}
 
-	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(errOut)
 }
 
 // reportConfigError reports a configuration validation error.
 func reportConfigError(configPath string, err error) error {
-	if useStylesCheck() {
-		errorStyle := lipgloss.NewStyle().
-			Foreground(lipgloss.Color("9")). // Red
-			Bold(true)
+	errOut := styled(os.Stderr)
+	errorStyle := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("9")). // Red
+		Bold(true)
 
-		pathStyle := lipgloss.NewStyle().
-			Foreground(lipgloss.Color("14")). // Cyan
-			Underline(true)
+	pathStyle := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("14")). // Cyan
+		Underline(true)
 
-		fmt.Fprintf(os.Stderr, "%s %s\n",
-			errorStyle.Render("Configuration error in:"),
-			pathStyle.Render(configPath),
-		)
+	fmt.Fprintf(errOut, "%s %s\n",
+		errorStyle.Render("Configuration error in:"),
+		pathStyle.Render(configPath),
+	)
 
-		fmt.Fprintf(os.Stderr, "\n%s %s\n",
-			errorStyle.Render("Error:"),
-			err.Error(),
-		)
-	} else {
-		fmt.Fprintf(os.Stderr, "Configuration error in: %s\n", configPath)
-		fmt.Fprintf(os.Stderr, "\nError: %s\n", err.Error())
-	}
+	fmt.Fprintf(errOut, "\n%s %s\n",
+		errorStyle.Render("Error:"),
+		err.Error(),
+	)
 
 	ExitWithCode(ExitConfigValidationError)
 	return nil // unreachable, but satisfies return

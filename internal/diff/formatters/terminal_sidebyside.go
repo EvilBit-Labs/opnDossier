@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
+	"charm.land/lipgloss/v2"
 	"github.com/EvilBit-Labs/opnDossier/internal/diff"
-	"github.com/charmbracelet/lipgloss"
 	"golang.org/x/term"
 )
 
@@ -46,12 +46,11 @@ type SideBySideFormatter struct {
 
 // NewSideBySideFormatter creates a new side-by-side terminal formatter.
 func NewSideBySideFormatter(writer io.Writer) *SideBySideFormatter {
-	useStyles := shouldUseStyles()
 	width := detectTerminalWidth()
 	return &SideBySideFormatter{
-		writer:    writer,
-		useStyles: useStyles,
-		styles:    createStyles(useStyles),
+		writer:    styledWriter(writer),
+		useStyles: true,
+		styles:    createStyles(true),
 		width:     width,
 	}
 }

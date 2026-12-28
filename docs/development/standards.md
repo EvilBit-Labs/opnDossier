@@ -579,9 +579,10 @@ When a struct depends on a broad interface but only calls a subset of its method
 
 When using Lipgloss/charmbracelet styling in CLI commands:
 
-- Create a shared `useStylesCheck()` helper that checks `TERM != "dumb"` and `NO_COLOR == ""`
-- Define terminal constants (`termEnvVar`, `noColorEnvVar`, `termDumb`) to avoid goconst issues
-- Provide plain text fallback functions (e.g., `outputConfigPlain()`) for CI/automation
+- Lip Gloss v2 `Style.Render()` emits full color whatever the destination. Print styled text through a `colorprofile.NewWriter(dest, os.Environ())` writer (`styled()` in `cmd`, `styledWriter()` in `internal/diff/formatters`), which drops styling for a pipe or file and reduces color for a limited terminal. A plain `fmt.Print` of a rendered string sends escape codes into pipes
+- Do not hand-roll `TERM`, `NO_COLOR` or terminal checks, and do not write a separate plain-text code path: the writer decides. Under `NO_COLOR` it removes color and keeps bold and underline. colorprofile v0.4.3 reads `NO_COLOR` as a Go boolean, so `1` and `true` count and `yes` does not, where no-color.org counts any non-empty value
+- Build the writer from `os.Stdout`/`os.Stderr` at the call, not once at package level. `lipgloss.Println` and `lipgloss.Writer` bind `os.Stdout` at init, so a test that swaps `os.Stdout` to capture output sees nothing from them
+- Keep margins out of styles whose output may be piped: Lip Gloss renders a margin as a line of spaces
 - **All lists must be sorted for deterministic output** — use `slices.Sort()`, `slices.SortFunc()`, or `slices.Sorted(maps.Keys())` on any slice derived from maps, config iteration, or aggregation before rendering, comparing, or serializing. Non-deterministic order causes flaky tests, unstable golden files, and inconsistent CLI output
 
 ### Standalone Tools Pattern

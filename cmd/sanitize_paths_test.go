@@ -541,6 +541,7 @@ func TestSanitizeTightensExistingArtifactPermissions(t *testing.T) {
 			t.Fatalf("failed to seed %s: %v", path, err)
 		}
 
+		//nolint:gosec // G302: the fixture must be world-readable, which is the state under test.
 		if err := os.Chmod(path, worldReadable); err != nil {
 			t.Fatalf("failed to widen permissions on %s: %v", path, err)
 		}

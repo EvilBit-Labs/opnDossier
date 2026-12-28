@@ -170,7 +170,7 @@ func TestDNSMasq_IsPlaceholder_EveryFieldDefeatsIt(t *testing.T) {
 
 			withUUID := reflect.New(typ).Elem()
 			withUUID.FieldByName("UUID").SetString("00000000-0000-4000-8000-000000000001")
-			reporter, ok := withUUID.Interface().(placeholderReporter)
+			reporter, ok := reflect.TypeAssert[placeholderReporter](withUUID)
 			require.True(t, ok)
 			assert.True(t, reporter.IsPlaceholder(), "a uuid alone does not make an item real")
 
@@ -181,7 +181,7 @@ func TestDNSMasq_IsPlaceholder_EveryFieldDefeatsIt(t *testing.T) {
 				}
 				populated := reflect.New(typ).Elem()
 				require.True(t, populateField(populated.Field(i)), "cannot populate %s.%s", tt.name, field.Name)
-				reporter, ok := populated.Interface().(placeholderReporter)
+				reporter, ok := reflect.TypeAssert[placeholderReporter](populated)
 				require.True(t, ok)
 				assert.False(t, reporter.IsPlaceholder(),
 					"%s with only %s set must not be a placeholder", tt.name, field.Name)
